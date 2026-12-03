@@ -151,6 +151,14 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
       const rect = anchor.getBoundingClientRect();
       return { left: rect.left, right: rect.right, top: rect.top + scrollY, bottom: rect.bottom + scrollY, width: rect.width, height: rect.height };
     });
+    if (compact.matches) {
+      effectUnits = [];
+      candidates = [];
+      activeUnits.clear();
+      geometryDirty = false;
+      blurDirty = false;
+      return;
+    }
     letters.forEach(letter => {
       const rect = letter.element.getBoundingClientRect();
       letter.left = rect.left;
@@ -340,7 +348,7 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
 
     // Read the entrance animation only while it runs. After entry the same bounds
     // are derived from cached anchors and our own transforms, without layout reads.
-    const sampleBlur = (blurDirty || entering || now < blurUntil || (!idle && activeUnits.size > 0)) && now - lastBlur >= 50;
+    const sampleBlur = !compact.matches && (blurDirty || entering || now < blurUntil || (!idle && activeUnits.size > 0)) && now - lastBlur >= 50;
     const fields = sampleBlur && idle ? keywords.flatMap((item, i) => {
       const point = nearby[i];
       const direct = item.source.matches(':hover, :focus-visible, [aria-current]');
@@ -397,7 +405,7 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
     }
 
     for (const [i, item] of keywords.entries()) {
-      if (idle) {
+      if (idle && !compact.matches) {
         const drift = keywordDrift(now / 1000, i, heroMotion.drift);
         const point = nearby[i];
         let power = 0;
@@ -438,7 +446,7 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
     }
 
     if (appearance) revealTargets.forEach((item, i) => item.style.setProperty('--scroll-progress', String(appearance[i])));
-    if (!glideFrame && (idle || now < filterMotionUntil)) schedule();
+    if (!glideFrame && ((idle && !compact.matches) || now < filterMotionUntil)) schedule();
     else lastFrame = 0;
   }
 
@@ -503,7 +511,7 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
     }
   });
   statement.addEventListener('pointermove', event => {
-    if (event.pointerType !== 'mouse' || glideFrame || statement.inert) return;
+    if (compact.matches || event.pointerType !== 'mouse' || glideFrame || statement.inert) return;
     pointer = { x: event.clientX, y: event.clientY };
     blurDirty = true;
     blurUntil = performance.now() + 700;

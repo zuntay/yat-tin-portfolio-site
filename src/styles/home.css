@@ -80,8 +80,17 @@
 }
 
 .statement-prose {
+  color: #4a4a4a;
   opacity: var(--statement-presence, 1);
   text-shadow: 0 1px 0 #fff, 0 2px 5px #303c4d22;
+}
+
+@media (max-width: 800px) {
+  .statement-keyword:hover:not(:focus-visible):not([aria-current]):not([data-project-highlight]) {
+    --keyword-emphasis: 0;
+    scale: 1;
+    -webkit-text-stroke-color: transparent;
+  }
 }
 
 .statement-prose strong {
