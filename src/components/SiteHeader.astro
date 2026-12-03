@@ -1,0 +1,14 @@
+---
+import site from '../../content/site.json';
+const { active = 'work', raised = false } = Astro.props;
+const logo = raised || site.appearance.logoFinish === 'raised' ? 'tin-lee-precision.svg' : 'tin-lee-engraved.svg';
+---
+<header class:list={['site-header', { 'signature-header': raised }]}>
+  <div class="header-inner">
+    <a class="brand" href="/" aria-label={`${site.name} — Work`} style={`--brand-mask: url(/images/brand/${logo})`}>{raised ? <span class="brand-wordmark" aria-hidden="true">Tin Lee<span class="brand-period">.</span></span> : <img src={`/images/brand/${logo.replace('.svg','.png')}`} alt="" width="210" height="320" fetchpriority="high" />}</a>
+    <nav aria-label="Main navigation">
+      <a href="/" aria-current={active === 'work' ? 'page' : undefined}><span>Work</span><span class="nav-coat" aria-hidden="true"></span></a>
+      <a href="/bio/" aria-current={active === 'bio' ? 'page' : undefined}><span>Bio</span><span class="nav-coat" aria-hidden="true"></span></a>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,88 @@
+---
+interface Props {
+  destinations: string[];
+  motion?: string;
+}
+
+const { destinations, motion = 'system' } = Astro.props;
+---
+
+<button
+  class="flower-widget"
+  type="button"
+  data-flower
+  data-motion={motion}
+  data-destinations={JSON.stringify(destinations)}
+  aria-label="Explore a random page"
+  title="Explore a random page"
+>
+  <img class="flower-layer flower-stem" src="/images/flower/stem.webp" alt="" width="1024" height="1700" aria-hidden="true" draggable="false" />
+  <img class="flower-layer flower-petal" data-petal src="/images/flower/petal.webp" alt="" width="1024" height="1700" aria-hidden="true" draggable="false" />
+  <img class="flower-layer flower-pistil" src="/images/flower/pistil.webp" alt="" width="1024" height="1700" aria-hidden="true" draggable="false" />
+  <span class="flower-hint" aria-hidden="true">A little serendipity ↗</span>
+</button>
+
+<script>
+  import '../scripts/flower';
+</script>
+
+<style>
+  .flower-widget {
+    position: fixed;
+    z-index: 40;
+    inset: auto auto max(1.5rem, env(safe-area-inset-bottom)) 8px;
+    /* Scale the supplied artwork uniformly around its authored pistil pivot. */
+    --flower-scale: 2.4;
+    --flower-width: clamp(44px, calc(var(--page-gutter) - 24px), 80px);
+    width: calc(var(--flower-width) * var(--flower-scale));
+    height: auto;
+    aspect-ratio: 1024 / 1700;
+    padding: 0;
+    border: 0;
+    border-radius: 50% 50% 15% 15%;
+    background: transparent;
+    color: var(--color-ink, #473326);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .flower-widget:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 6px;
+  }
+  .flower-widget:disabled { cursor: default; }
+  .flower-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; }
+  .flower-stem { z-index: 1; }
+  .flower-petal { z-index: 2; transform-origin: 46.38671875% 26.17647059%; will-change: transform; }
+  .flower-pistil { z-index: 3; }
+  .flower-hint {
+    position: absolute;
+    left: calc(100% + 8px);
+    top: 25%;
+    width: max-content;
+    padding: 8px 11px;
+    border: 1px solid #ddd4ca;
+    border-radius: 3px;
+    background: #fff;
+    color: #473326;
+    font: 12px/1.4 var(--font-body, sans-serif);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 160ms ease, transform 160ms ease;
+    pointer-events: none;
+  }
+  .flower-widget:is(:hover, :focus-visible) .flower-hint { opacity: 1; transform: none; }
+  @media (max-width: 800px) {
+    .flower-widget {
+      --flower-width: 50px;
+      height: auto;
+      left: 12px;
+      bottom: max(16px, env(safe-area-inset-bottom));
+    }
+  }
+  @media (max-width: 550px) {
+    .flower-widget { --flower-width: 44px; height: auto; left: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flower-hint { transition: none; transform: none; }
+  }
+</style>

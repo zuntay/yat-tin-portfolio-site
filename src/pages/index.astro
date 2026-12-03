@@ -1,3 +1,71 @@
 ---
-return Astro.redirect('/work/', 301);
+import Layout from '../layouts/Layout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import site from '../../content/site.json';
+import registry from '../../content/categories.json';
+import { getProjects } from '../lib/projects';
+import { imageAttributes } from '../../scripts/responsive-images.mjs';
+import '../styles/home.css';
+
+const projects = (await getProjects()).sort((a, b) =>
+  Number(Boolean(b.data.recognition)) - Number(Boolean(a.data.recognition)));
+const paragraphs = [
+  { before: 'I’m Tin Lee, a Sydney-based designer working across ', keywords: [
+    { id: 'industrial-design', text: 'industrial design', after: ' and ' },
+    { id: 'interaction-design', text: 'interaction design', after: '.' },
+  ] },
+  { before: 'I use ', keywords: [
+    { id: 'ux-research', text: 'UX research', after: ' to understand how people use things, then turn what I learn into thoughtful ' },
+    { id: 'ux-ui', text: 'UX/UI design', after: ' and physical prototypes—including ' },
+    { id: 'awarded', text: 'awarded', after: ' concepts.' },
+  ] },
+  { before: 'Through ', keywords: [
+    { id: 'dfm', text: 'design for manufacturing', after: ' and ' },
+    { id: 'project-management', text: 'project management', after: ', I connect how things are made with how people use them. I’m looking to bring this practical, cross-disciplinary approach to a design team.' },
+  ] },
+];
+const disciplines = paragraphs.flatMap(paragraph => paragraph.keywords);
+const categoryLink = (id: string) => `/?category=${id}#work`;
+const outroHeadline = site.home.outroHeadline.split('\n');
 ---
+<Layout title="Work" home description="Tin Lee is a Sydney-based designer working across industrial design, interaction design and product development.">
+  <section class="home-hero home-statement" data-home-statement aria-labelledby="home-title">
+    <h1 id="home-title">
+      {paragraphs.map(paragraph => <><span class="hero-paragraph">
+        <span class="statement-prose">{paragraph.before}</span>{paragraph.keywords.map(discipline => (
+          <><span class:list={['statement-keyword-anchor', { 'keyword-before-punctuation': /^[.,]/.test(discipline.after) }]}><a class="statement-keyword" data-home-keyword={discipline.id} href={categoryLink(discipline.id)}>{discipline.text}</a></span><span class="statement-prose">{discipline.after}</span></>
+        ))}
+      </span>{' '}</>)}
+    </h1>
+  </section>
+  <div class="home-thumbnail-stream" data-thumbnail-stream aria-hidden="true" inert>
+    <div class="thumbnail-stream-exit"><div class="thumbnail-stream-track">
+      {[...projects, ...projects].map(project => <div class:list={['stream-thumbnail', { 'spout-cover': project.id === 'smeg-citrus-juicer-spout' }]}><img {...imageAttributes(project.data.cover)} alt="" sizes="(max-width: 550px) calc(100vw - 40px), (max-width: 1000px) 45vw, 26vw" style={`object-position: ${project.data.thumbnailPosition} center`} loading="eager" decoding="async" /></div>)}
+    </div></div>
+  </div>
+  <section id="work" class="work-section home-gallery" aria-labelledby="work-title">
+    <h2 id="work-title" class="sr-only">Selected work</h2>
+    <div class="work-layout">
+      <aside class="filter-sidebar">
+        <nav class="category-filters" aria-label="Filter projects">
+          <div class="home-filter-utilities">
+            <a href="/#work" data-filter="" style="--filter-color: #738e9a"><span class="filter-label"><span>all projects</span></span></a>
+            <a href={categoryLink('awarded')} data-filter="awarded" style="--filter-color: #d7ad58" title="Award recognition, including finalists"><span class="filter-label"><span data-keyword-destination="awarded">awarded</span></span></a>
+          </div>
+          {disciplines.filter(({ id }) => !['work', 'awarded'].includes(id)).map(({ id, text }) => {
+            const category = registry.categories.find(category => category.id === id)!;
+            return <a href={categoryLink(id)} data-filter={id} style={`--filter-color: ${category.color}`}><span class="filter-label"><span data-keyword-destination={id}>{text}</span></span></a>;
+          })}
+        </nav>
+        <p class="sr-only" data-result-count aria-live="polite" aria-atomic="true">{projects.length} projects</p>
+        <noscript><p class="filter-help">All projects are shown. Enable JavaScript to filter by discipline.</p></noscript>
+      </aside>
+      <div class="project-grid" data-home-grid>{projects.map(project => <ProjectCard project={project} />)}<div class="filter-empty" data-filter-empty hidden><p>No published projects in this discipline yet.</p><a class="text-link" href="/#work" data-filter="">View all work ↗</a></div></div>
+    </div>
+  </section>
+  <section class="home-outro" data-home-reveal><p class="eyebrow">{site.home.outroEyebrow}</p><h2>{outroHeadline[0]}<br/><em>{outroHeadline.slice(1).join(' ')}</em></h2><a class="text-link" href="/bio/">{site.home.bioLink} <span aria-hidden="true">↗</span></a></section>
+  <script>
+    import '../scripts/filter';
+    import '../scripts/home-scroll';
+  </script>
+</Layout>

@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+import site from '../../content/site.json';
+---
+<Layout title="Bio" active="bio" description={site.bio.intro}>
+  <section class="bio-hero"><p class="eyebrow">A little about me</p><h1>Hi, I’m Yat Tin.<br/><em>A curious mind,<br/>a practical pair of hands.</em></h1><p class="bio-intro">{site.bio.intro}</p></section>
+  <div class="bio-layout">
+    <aside class="bio-index"><p class="eyebrow">The person behind the work</p><nav aria-label="Bio sections"><a href="#approach">Approach</a><a href="#experience">Experience</a><a href="#recognition">Recognition</a><a href="#contact">Say hello ↗</a></nav></aside>
+    <div class="bio-content">
+      <section id="approach"><p class="eyebrow">01 / Approach</p><h2>Ideas are a beginning.<br/>Making them work is a practice.</h2>{site.bio.paragraphs.map(p => <p>{p}</p>)}</section>
+      <section id="experience"><p class="eyebrow">02 / Experience</p><h2>Learning through making.</h2>{site.bio.experience.map(job => <article class="experience-item"><p class="meta-label">{job.period}</p><h3>{job.role}</h3><p class="organisation">{job.organisation}</p><p>{job.description}</p>{job.highlights.length > 0 && <ul>{job.highlights.map(item => <li>{item}</li>)}</ul>}</article>)}</section>
+      <section id="recognition"><p class="eyebrow">03 / Recognition</p><h2>Work that found a wider audience.</h2>{site.bio.recognition.map(item => <article class="recognition-item"><span class="meta-label">{item.year}</span><div><h3><a href={item.url} target="_blank" rel="noreferrer">{item.award} ↗</a></h3><p>{item.project} — {item.level}</p><p class="credit">{item.credit}</p></div></article>)}</section>
+      <section id="contact" class="contact-section"><p class="eyebrow">04 / Contact</p><h2>{site.bio.contactHeading}</h2><p>{site.bio.contactText}</p><div class="contact-links">{site.email && <a class="text-link" href={`mailto:${site.email}`}>{site.email} ↗</a>}{site.cv && <a class="text-link" href={site.cv} download>Download CV ↓</a>}</div></section>
+    </div>
+  </div>
+</Layout>

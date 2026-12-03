@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {stripTypeScriptTypes} from 'node:module';
+const library=stripTypeScriptTypes(fs.readFileSync('src/lib/hero-ink.ts','utf8'));
+const helpers=await import(`data:text/javascript;base64,${Buffer.from(library).toString('base64')}`);
+const source=stripTypeScriptTypes(fs.readFileSync('src/scripts/hero-keywords.ts','utf8')).replace(/^import .*?;\n/,'');
+test('actual controller pulls and colours under system reduction, returns to anchor, and scrolls over time',()=>{
+ const events={},hostEvents={},frames=new Map(),styles={},scrolls=[];let serial=0,now=0,intro=true;
+ const el={textContent:'physical products',classList:{add(){}},style:{setProperty:(k,v)=>styles[k]=v},matches:()=>false,getClientRects:()=>[{left:500+parseFloat(styles['--keyword-x']||0),top:200+parseFloat(styles['--keyword-y']||0),width:100,height:30,right:600+parseFloat(styles['--keyword-x']||0),bottom:230+parseFloat(styles['--keyword-y']||0)}],dataset:{keywordTarget:'project-lineform'},closest(){return this;}};
+ const root={classList:{contains:()=>intro},scrollHeight:3000};
+ const host={dataset:{keywordSettings:JSON.stringify({radius:180,attractionRadius:600,maxDisplacement:12,motion:'enabled',scrollDuration:1100,keywords:{'physical products':['industrial-design']}}),categoryColors:'{"industrial-design":"#BFD8B0"}'},querySelectorAll:()=>[el],addEventListener:(n,fn)=>hostEvents[n]=fn};
+ const window={scrollY:0,addEventListener:(n,fn)=>(events[n]??=[]).push(fn),dispatchEvent(){},scrollTo:({top})=>{window.scrollY=top;scrolls.push(top);}};
+ const document={documentElement:root,hidden:false,activeElement:el,querySelector:()=>host,addEventListener(){},getElementById:()=>({id:'project-lineform',getBoundingClientRect:()=>({top:1700-window.scrollY}),querySelector:()=>null})};
+ vm.runInNewContext(source,{...helpers,document,window,innerHeight:800,matchMedia:()=>({matches:true,addEventListener(){}}),getSelection:()=>({isCollapsed:true}),getComputedStyle:()=>({getPropertyValue:()=>112}),requestAnimationFrame:fn=>{const id=++serial;frames.set(id,fn);return id;},cancelAnimationFrame:id=>frames.delete(id),MutationObserver:class{observe(){}},performance:{now:()=>now},URL,location:{href:'http://127.0.0.1:4321/'},history:{pushState(){}},Event:class{},clearTimeout(){},setTimeout(){}});
+ const step=t=>{now=t;const queued=[...frames.values()];frames.clear();queued.forEach(fn=>fn(t));};
+ intro=true;events.pointermove[0]({pointerType:'mouse',clientX:650,clientY:215});assert.ok(frames.size>0);for(let t=16;t<160;t+=16)step(t);assert.ok(parseFloat(styles['--keyword-x'])>1);
+ intro=false;events.pointermove[0]({pointerType:'mouse',clientX:650,clientY:215});for(let t=160;t<600;t+=16)step(t);
+ assert.ok(parseFloat(styles['--keyword-x'])>7);assert.ok(parseFloat(styles['--keyword-x'])<=12);assert.ok(+styles['--keyword-power']>.7);
+ events.blur[0]();for(let t=600;t<1500;t+=16)step(t);assert.ok(Math.abs(parseFloat(styles['--keyword-x']))<.05);
+ events.pointermove[0]({pointerType:'mouse',clientX:900,clientY:215});for(let t=1500;t<2100;t+=16)step(t);assert.ok(parseFloat(styles['--keyword-x'])>.2);
+ events.scroll[0]();step(2120);assert.ok(parseFloat(styles['--keyword-x'])>.2);
+ hostEvents.click({target:el,detail:0,preventDefault(){}});assert.equal(scrolls.length,0);
+ step(now+550);assert.ok(window.scrollY>0&&window.scrollY<1560);
+ step(now+550);assert.equal(window.scrollY,1560);
+});

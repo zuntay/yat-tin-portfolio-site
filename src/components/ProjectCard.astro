@@ -1,23 +1,21 @@
 ---
-import IconArrow from './IconArrow.astro';
-
-const { project, index = 0 } = Astro.props;
-const { data } = project;
+import type { CollectionEntry } from 'astro:content';
+import CategoryTag from './CategoryTag.astro';
+import { memberships } from '../lib/projects';
+import { imageAttributes } from '../../scripts/responsive-images.mjs';
+interface Props { project: CollectionEntry<'projects'>; }
+const { project } = Astro.props;
+const { data, id } = project;
 ---
-<article class:list={['project-card', { 'is-placeholder': data.placeholder }]} data-tags={data.tags.join('|')}>
-  <a href={`/projects/${project.id}/`} aria-label={`View ${data.title}`}>
-    <div class="card-image">
-      <img src={data.thumbnail} alt={data.placeholder ? '' : `${data.title} project thumbnail`} loading={index > 1 ? 'lazy' : 'eager'} />
-      {data.placeholder && <div class="placeholder-card-mark"><span>{String(index + 1).padStart(2, '0')}</span><strong>{data.title}</strong><small>{data.projectType}</small></div>}
-      <span class="card-number">{String(index + 1).padStart(2, '0')}</span>
-      {data.placeholder && <span class="status-pill">In progress</span>}
-      {data.badge && <span class="card-badge">{data.badge.label}</span>}
-      {data.companyLogo && <span class="card-logo"><img src={data.companyLogo.src} alt={data.companyLogo.alt} /></span>}
-    </div>
-    <div class="card-copy">
-      <div><h3>{data.title}</h3><p>{data.summary}</p></div>
-      <span class="round-arrow" aria-hidden="true"><IconArrow /></span>
-    </div>
-    <ul class="tag-list" aria-label="Project tags">{data.tags.slice(0, 3).map((tag) => <li>{tag}</li>)}</ul>
+<article id={`project-${id}`} class="project-card" data-project-card data-categories={memberships(data).join(' ')} data-recognised={Boolean(data.recognition) ? 'true' : 'false'}>
+  <a class:list={["project-cover", { "spout-cover": id === "smeg-citrus-juicer-spout" }]} href={`/projects/${id}/`} aria-label={`View ${data.title}`}>
+    <img {...imageAttributes(data.cover)} alt={data.coverAlt} style={`object-position: ${data.thumbnailPosition} center`} loading="lazy" decoding="async" sizes="(max-width: 550px) calc(100vw - 40px), (max-width: 1000px) 45vw, 26vw" />
+    <span class="cover-arrow" aria-hidden="true">↗</span>
   </a>
+  <div class="card-copy">
+  <div class="card-categories"><CategoryTag id={data.primaryCategory} primary />{data.secondaryCategories.slice(0, 1).map(category => <CategoryTag id={category} />)}</div>
+  <div class="card-heading"><h3><a href={`/projects/${id}/`}>{data.title}</a></h3></div>
+  <p class="card-subtitle">{data.subtitle}</p>
+  {data.recognition && <p class="card-recognition">{data.recognition}</p>}
+  </div>
 </article>

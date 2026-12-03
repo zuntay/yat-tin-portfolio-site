@@ -1,47 +1,33 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
+import registry from '../content/categories.json';
 
-const block = z.object({
-  type: z.enum(['text', 'split', 'highlights', 'gallery', 'quote', 'links', 'pdf-summary']),
-  eyebrow: z.string().optional(),
-  title: z.string().optional(),
-  body: z.string().optional(),
-  image: z.string().optional(),
-  imageAlt: z.string().optional(),
-  caption: z.string().optional(),
-  items: z.array(z.object({ title: z.string(), text: z.string() })).optional(),
-  images: z.array(z.object({ src: z.string(), alt: z.string(), caption: z.string().optional() })).optional(),
-  links: z.array(z.object({ label: z.string(), href: z.string() })).optional(),
-});
-
+const categoryIds = new Set(registry.categories.map(category => category.id));
+const category = z.string().refine(id => categoryIds.has(id), 'Use a category ID from content/categories.json');
 const projects = defineCollection({
-  loader: glob({ pattern: '**/*.json', base: './src/content/projects' }),
+  loader: glob({ pattern: '**/*.md', base: './content/projects' }),
   schema: z.object({
-    // Required card, route and metadata fields. The JSON filename becomes the project URL slug.
-    title: z.string(),
-    order: z.number(),
-    summary: z.string(),
-    year: z.string(),
-    status: z.string(),
-    projectType: z.string(),
-    role: z.string(),
-    // Tags drive Work page filtering. Keep public filter labels mapped in src/pages/work/index.astro.
-    tags: z.array(z.string()),
-    // Use web-ready public paths such as /images/projects/project-slug/image-name.jpg.
-    thumbnail: z.string(),
-    hero: z.string(),
-    // Keep unfinished work honest by using placeholder: true until content and images are confirmed.
-    placeholder: z.boolean().default(false),
-    featured: z.boolean().default(false),
-    // Optional recognition, logo and external-link fields. Do not infer clients, awards or permissions.
-    badge: z.object({ label: z.string(), href: z.string().optional() }).optional(),
-    companyLogo: z.object({ src: z.string(), alt: z.string() }).optional(),
-    externalLinks: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
-    // Controls printable portfolio inclusion: product, ux-ui and/or project-management.
-    pdf: z.array(z.enum(['product', 'ux-ui', 'project-management'])).default([]),
-    // Flexible case-study blocks. Each project can use only the sections that fit its story.
-    sections: z.array(block),
+    title: z.string(), subtitle: z.string(), summary: z.string(),
+    outcomeBrief: z.string().min(1),
+    order: z.number(), primaryCategory: category,
+    secondaryCategories: z.array(category).default([]),
+    year: z.string().optional(), context: z.string(),
+    stage: z.string(), role: z.string().optional(), team: z.string().optional(),
+    recognition: z.string().optional(),
+    hero: z.string().optional(), heroAlt: z.string().optional(),
+    cover: z.string(), coverAlt: z.string(), coverNote: z.string().optional(),
+    heroPosition: z.enum(['top','center','bottom']).default('center'),
+    thumbnailPosition: z.enum(['left', 'center', 'right']).default('center'),
+    outputs: z.array(z.string()).default([]),
+    links: z.array(z.object({ label: z.string(), url: z.string().refine(value =>
+      /^https?:\/\//.test(value) || (/^\/(?!\/)/.test(value) && !value.includes('\\')),
+      'Use an http(s) URL or a path beginning with one /') })).default([]),
+    draft: z.boolean().default(false),
+  }).refine(p => !p.secondaryCategories.includes(p.primaryCategory), {
+    message: 'The primary category must not repeat in secondaryCategories',
+  }).refine(p => new Set(p.secondaryCategories).size === p.secondaryCategories.length, {
+    message: 'Remove duplicate supporting categories',
   }),
 });
-
 export const collections = { projects };

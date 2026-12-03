@@ -1,0 +1,46 @@
+:root {
+  /* Foundation: change these first when evolving the visual direction. */
+  --color-paper: #e6e9ef;
+  --color-ink: #252c32;
+  --color-muted: #626e78;
+  --color-line: #dde3e8;
+  --color-wash: #edf1f5;
+  --color-focus: #456b86;
+  --font-body: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-display: 'Iowan Old Style', 'Baskerville', 'Palatino Linotype', Georgia, serif;
+  --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --text-small: .8rem;
+  --text-body: 1rem;
+  --text-lead: clamp(1.15rem, 1.6vw, 1.45rem);
+  --text-heading: clamp(2.2rem, 4vw, 4.25rem);
+  --text-display: clamp(3.25rem, 7.7vw, 8rem);
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+  --page-gutter: clamp(4rem, 6vw, 6rem);
+  --header-gutter: clamp(20px, 3vw, 48px);
+  --page-max: 1440px;
+  --content-width: 900px;
+  --gallery-scale: 96%;
+  --card-copy-inset: 20px;
+  --radius-card: 24px;
+  --filter-width: 132px;
+  --filter-gap: 28px;
+  --card-ratio: 4 / 5;
+  --case-hero-width: 1100px;
+  --case-hero-height: 85svh;
+  --case-hero-radius: 0px;
+  --sidebar-width: 210px;
+  --header-height: 112px;
+  --radius-image: 5px;
+  --motion-short: 180ms;
+  --motion-medium: 420ms;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+}

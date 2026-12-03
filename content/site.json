@@ -1,0 +1,121 @@
+{
+  "name": "Yat Tin Lee",
+  "shortName": "Tin Lee",
+  "title": "Interaction designer with an industrial-design foundation.",
+  "home": {
+    "headline": "I’m Tin Lee, a Sydney-based designer working across physical products and digital experiences.",
+    "introduction": "I bring experience in product development, prototyping and production coordination to interaction design—connecting how things are made with how people use them.",
+    "supporting": "I’m looking to bring this practical, cross-disciplinary approach to a design team.",
+    "selectedWorkIntroduction": "Explore the work by its main design contribution, or follow the supporting disciplines within each project.",
+    "outroEyebrow": "A little more about me",
+    "outroHeadline": "From physical products\nto thoughtful interactions.",
+    "bioLink": "Meet the designer",
+    "inkRetention": {
+      "always": [
+        "Tin Lee"
+      ],
+      "afterDust": [
+        "physical products",
+        "digital experiences",
+        "development",
+        "coordination",
+        "cross-disciplinary approach",
+        "design team"
+      ]
+    },
+    "keywordInteraction": {
+      "radius": 180,
+      "maxDisplacement": 12,
+      "keywords": {
+        "physical products": [
+          "industrial-design"
+        ],
+        "digital experiences": [
+          "ux-ui",
+          "interaction-design"
+        ],
+        "development": [
+          "industrial-design",
+          "dfm"
+        ],
+        "coordination": [
+          "project-management"
+        ],
+        "cross-disciplinary approach": [
+          "industrial-design",
+          "interaction-design",
+          "ux-ui"
+        ],
+        "design team": [
+          "interaction-design",
+          "project-management"
+        ]
+      },
+      "motion": "enabled",
+      "scrollDuration": 1100,
+      "attractionRadius": 600,
+      "idleAmplitude": 1.4,
+      "minimumAttracted": 2,
+      "edgePull": 0.2
+    }
+  },
+  "email": "mrsundaylee@gmail.com",
+  "cv": null,
+  "siteUrl": null,
+  "bio": {
+    "intro": "I’m Yat Tin, a multidisciplinary designer with experience in industrial design, product development and project coordination. I’m extending that practice through interaction design at UTS, working with digital interfaces, prototypes and research-informed design.",
+    "paragraphs": [
+      "My background is in physical products: developing concepts, working through prototypes and coordinating with the people who help bring products into production. From July 2020 to September 2024, I worked as an Industrial Designer at Hop Shing Metal and Plastic Manufactory, with responsibilities spanning OEM concepts, in-house R&D, company website communication and project coordination.",
+      "That experience taught me to consider more than the idea on its own. A design also has to respond to client needs, manufacturing constraints, schedules and the information different teams need to move forward.",
+      "At UTS, I’m studying the Master of Interaction Design, with completion expected in 2028. My work brings together digital experiences and physical interaction concepts, from a recurring-commute prototype to a tactile productivity clock. I’m interested in how familiar things can work more clearly, feel more considered and fit better into everyday life."
+    ],
+    "experience": [
+      {
+        "role": "Industrial Designer",
+        "organisation": "Hop Shing Metal and Plastic Manufactory",
+        "period": "July 2020–September 2024",
+        "description": "Product development, in-house R&D and coordination across design and production.",
+        "highlights": [
+          "Developed and revised OEM product concepts in response to client requirements, balancing user experience, manufacturing feasibility and commercial needs.",
+          "Contributed to in-house brand and R&D work from research and concept development through prototyping and patent preparation.",
+          "Coordinated schedules, suppliers, production, quality and engineering teams to support export-product delivery.",
+          "Planned production with technicians and engineers for branded products manufactured at volumes above 100,000 units annually.",
+          "Proposed and supported company rebranding and responsive website content and layouts."
+        ]
+      },
+      {
+        "role": "Design Intern",
+        "organisation": "Hedgehog Design",
+        "period": "June–September 2016",
+        "description": "Developed toy concepts and artwork for international-brand projects, considering early-age safety requirements and manufacturing constraints.",
+        "highlights": []
+      }
+    ],
+    "recognition": [
+      {
+        "project": "Touch of Time",
+        "award": "Smart Design Global",
+        "year": 2026,
+        "level": "Finalist · Conceptual category",
+        "credit": "LEE Yat-tin",
+        "url": "https://www.sdawards.org.hk/winner/detail/en/2026/4895"
+      },
+      {
+        "project": "Message Bento",
+        "award": "KOKUYO DESIGN AWARD",
+        "year": 2020,
+        "level": "Top-ten finalist",
+        "credit": "Indie Common Ground — Fan Weijian, Ho Dustin Pak Lam, Lee Yat Tin and Chong Stanley",
+        "url": "https://www.kokuyo.com/en/award/archive/prizepast/2020/gp/"
+      }
+    ],
+    "contactHeading": "Let’s talk about what you’re working on.",
+    "contactText": "I’m open to opportunities across interaction, UX/UI and physical-product design, especially where clear thinking and practical teamwork can make an idea stronger."
+  },
+  "appearance": {
+    "logoFinish": "engraved",
+    "heroFont": "newsreader",
+    "flowerMotion": "enabled",
+    "entranceMotion": "enabled"
+  }
+}

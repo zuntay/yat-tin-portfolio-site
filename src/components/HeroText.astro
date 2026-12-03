@@ -1,0 +1,7 @@
+---
+import site from '../../content/site.json';
+import { inkSegments } from '../lib/hero-ink';
+interface Props { text:string; targets:Record<string,{id:string;title:string}>; }
+const {text,targets}=Astro.props;
+---
+{inkSegments(text,site.home.inkRetention).map(part => targets[part.text] && !part.always ? <a href={`/#${targets[part.text].id ? 'project-'+targets[part.text].id : 'work'}`} data-keyword-target={targets[part.text].id ? `project-${targets[part.text].id}` : 'work'} data-ink-keep title={`See ${targets[part.text].title}`}>{part.text}</a> : <span data-ink-keep={part.retained || undefined} data-ink-always={part.always || undefined}>{part.text}</span>)}

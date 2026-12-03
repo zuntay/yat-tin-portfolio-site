@@ -1,0 +1,170 @@
+{
+  "/images/projects/commute-companion/01_Cover_Calm_Commute.png": {
+    "src": "/images/optimized/commute-companion/01_Cover_Calm_Commute-1600.webp",
+    "srcset": "/images/optimized/commute-companion/01_Cover_Calm_Commute-800.webp 800w, /images/optimized/commute-companion/01_Cover_Calm_Commute-1600.webp 1600w",
+    "width": 1600,
+    "height": 1000
+  },
+  "/images/projects/commute-companion/02_Journey_Set_Check_Ride.png": {
+    "src": "/images/optimized/commute-companion/02_Journey_Set_Check_Ride-1600.webp",
+    "srcset": "/images/optimized/commute-companion/02_Journey_Set_Check_Ride-800.webp 800w, /images/optimized/commute-companion/02_Journey_Set_Check_Ride-1600.webp 1600w",
+    "width": 1800,
+    "height": 1100
+  },
+  "/images/projects/commute-companion/03_Progressive_Stop_Alerts.png": {
+    "src": "/images/optimized/commute-companion/03_Progressive_Stop_Alerts-1600.webp",
+    "srcset": "/images/optimized/commute-companion/03_Progressive_Stop_Alerts-800.webp 800w, /images/optimized/commute-companion/03_Progressive_Stop_Alerts-1600.webp 1600w",
+    "width": 1800,
+    "height": 1100
+  },
+  "/images/projects/commute-companion/04_Iteration_Before_and_After.png": {
+    "src": "/images/optimized/commute-companion/04_Iteration_Before_and_After-1600.webp",
+    "srcset": "/images/optimized/commute-companion/04_Iteration_Before_and_After-800.webp 800w, /images/optimized/commute-companion/04_Iteration_Before_and_After-1600.webp 1600w",
+    "width": 1800,
+    "height": 1100
+  },
+  "/images/projects/commute-companion/05_Setup_Video_Still.png": {
+    "src": "/images/optimized/commute-companion/05_Setup_Video_Still-1158.webp",
+    "srcset": "/images/optimized/commute-companion/05_Setup_Video_Still-800.webp 800w, /images/optimized/commute-companion/05_Setup_Video_Still-1158.webp 1158w",
+    "width": 1158,
+    "height": 612
+  },
+  "/images/projects/commute-companion/06_Waiting_Video_Still.png": {
+    "src": "/images/optimized/commute-companion/06_Waiting_Video_Still-1212.webp",
+    "srcset": "/images/optimized/commute-companion/06_Waiting_Video_Still-800.webp 800w, /images/optimized/commute-companion/06_Waiting_Video_Still-1212.webp 1212w",
+    "width": 1212,
+    "height": 633
+  },
+  "/images/projects/lineform/01-hero-hand.png": {
+    "src": "/images/optimized/lineform/01-hero-hand-1122.webp",
+    "srcset": "/images/optimized/lineform/01-hero-hand-800.webp 800w, /images/optimized/lineform/01-hero-hand-1122.webp 1122w",
+    "width": 1122,
+    "height": 1402
+  },
+  "/images/projects/lineform/02-desk-rest.png": {
+    "src": "/images/optimized/lineform/02-desk-rest-1448.webp",
+    "srcset": "/images/optimized/lineform/02-desk-rest-800.webp 800w, /images/optimized/lineform/02-desk-rest-1448.webp 1448w",
+    "width": 1448,
+    "height": 1086
+  },
+  "/images/projects/lineform/03-use-sequence.png": {
+    "src": "/images/optimized/lineform/03-use-sequence-1600.webp",
+    "srcset": "/images/optimized/lineform/03-use-sequence-800.webp 800w, /images/optimized/lineform/03-use-sequence-1600.webp 1600w",
+    "width": 2244,
+    "height": 701
+  },
+  "/images/projects/lineform/04-side-reference.png": {
+    "src": "/images/optimized/lineform/04-side-reference-1536.webp",
+    "srcset": "/images/optimized/lineform/04-side-reference-800.webp 800w, /images/optimized/lineform/04-side-reference-1536.webp 1536w",
+    "width": 1536,
+    "height": 440
+  },
+  "/images/projects/lineform/05-front-reference.png": {
+    "src": "/images/optimized/lineform/05-front-reference-660.webp",
+    "srcset": "/images/optimized/lineform/05-front-reference-660.webp 660w",
+    "width": 660,
+    "height": 431
+  },
+  "/images/projects/lineform/06-sphere-reference.png": {
+    "src": "/images/optimized/lineform/06-sphere-reference-876.webp",
+    "srcset": "/images/optimized/lineform/06-sphere-reference-800.webp 800w, /images/optimized/lineform/06-sphere-reference-876.webp 876w",
+    "width": 876,
+    "height": 431
+  },
+  "/images/projects/message-bento/01-concept-board.jpg": {
+    "src": "/images/optimized/message-bento/01-concept-board-1392.webp",
+    "srcset": "/images/optimized/message-bento/01-concept-board-800.webp 800w, /images/optimized/message-bento/01-concept-board-1392.webp 1392w",
+    "width": 1392,
+    "height": 1968
+  },
+  "/images/projects/message-bento/02-kokuyo-finalist.jpg": {
+    "src": "/images/optimized/message-bento/02-kokuyo-finalist-1193.webp",
+    "srcset": "/images/optimized/message-bento/02-kokuyo-finalist-800.webp 800w, /images/optimized/message-bento/02-kokuyo-finalist-1193.webp 1193w",
+    "width": 1193,
+    "height": 617
+  },
+  "/images/projects/message-bento/03-lavender-render.png": {
+    "src": "/images/optimized/message-bento/03-lavender-render-1600.webp",
+    "srcset": "/images/optimized/message-bento/03-lavender-render-800.webp 800w, /images/optimized/message-bento/03-lavender-render-1600.webp 1600w",
+    "width": 2048,
+    "height": 1151
+  },
+  "/images/projects/message-bento/04-blue-render.png": {
+    "src": "/images/optimized/message-bento/04-blue-render-1600.webp",
+    "srcset": "/images/optimized/message-bento/04-blue-render-800.webp 800w, /images/optimized/message-bento/04-blue-render-1600.webp 1600w",
+    "width": 2048,
+    "height": 1151
+  },
+  "/images/projects/message-bento/05-writing-detail.png": {
+    "src": "/images/optimized/message-bento/05-writing-detail-1600.webp",
+    "srcset": "/images/optimized/message-bento/05-writing-detail-800.webp 800w, /images/optimized/message-bento/05-writing-detail-1600.webp 1600w",
+    "width": 2048,
+    "height": 1151
+  },
+  "/images/projects/message-bento/06-sharing-lunch.png": {
+    "src": "/images/optimized/message-bento/06-sharing-lunch-1600.webp",
+    "srcset": "/images/optimized/message-bento/06-sharing-lunch-800.webp 800w, /images/optimized/message-bento/06-sharing-lunch-1600.webp 1600w",
+    "width": 1999,
+    "height": 1125
+  },
+  "/images/projects/rooted/01-opening.png": {
+    "src": "/images/optimized/rooted/01-opening-1520.webp",
+    "srcset": "/images/optimized/rooted/01-opening-800.webp 800w, /images/optimized/rooted/01-opening-1520.webp 1520w",
+    "width": 1520,
+    "height": 817
+  },
+  "/images/projects/rooted/02-first-leaves.png": {
+    "src": "/images/optimized/rooted/02-first-leaves-1542.webp",
+    "srcset": "/images/optimized/rooted/02-first-leaves-800.webp 800w, /images/optimized/rooted/02-first-leaves-1542.webp 1542w",
+    "width": 1542,
+    "height": 819
+  },
+  "/images/projects/rooted/03-growing.png": {
+    "src": "/images/optimized/rooted/03-growing-1539.webp",
+    "srcset": "/images/optimized/rooted/03-growing-800.webp 800w, /images/optimized/rooted/03-growing-1539.webp 1539w",
+    "width": 1539,
+    "height": 818
+  },
+  "/images/projects/rooted/04-a-cold-night.png": {
+    "src": "/images/optimized/rooted/04-a-cold-night-1541.webp",
+    "srcset": "/images/optimized/rooted/04-a-cold-night-800.webp 800w, /images/optimized/rooted/04-a-cold-night-1541.webp 1541w",
+    "width": 1541,
+    "height": 811
+  },
+  "/images/projects/rooted/05-season-summary.png": {
+    "src": "/images/optimized/rooted/05-season-summary-973.webp",
+    "srcset": "/images/optimized/rooted/05-season-summary-800.webp 800w, /images/optimized/rooted/05-season-summary-973.webp 973w",
+    "width": 973,
+    "height": 813
+  },
+  "/images/projects/smeg-spout/cover.png": {
+    "src": "/images/optimized/smeg-spout/cover-1086.webp",
+    "srcset": "/images/optimized/smeg-spout/cover-800.webp 800w, /images/optimized/smeg-spout/cover-1086.webp 1086w",
+    "width": 1086,
+    "height": 1448
+  },
+  "/images/projects/smeg-spout/hero.png": {
+    "src": "/images/optimized/smeg-spout/hero-1600.webp",
+    "srcset": "/images/optimized/smeg-spout/hero-800.webp 800w, /images/optimized/smeg-spout/hero-1600.webp 1600w",
+    "width": 1672,
+    "height": 941
+  },
+  "/images/projects/touch-of-time/01-touch-interaction.jpg": {
+    "src": "/images/optimized/touch-of-time/01-touch-interaction-1600.webp",
+    "srcset": "/images/optimized/touch-of-time/01-touch-interaction-800.webp 800w, /images/optimized/touch-of-time/01-touch-interaction-1600.webp 1600w",
+    "width": 2200,
+    "height": 1555
+  },
+  "/images/projects/touch-of-time/02-interaction-sequence.jpg": {
+    "src": "/images/optimized/touch-of-time/02-interaction-sequence-1600.webp",
+    "srcset": "/images/optimized/touch-of-time/02-interaction-sequence-800.webp 800w, /images/optimized/touch-of-time/02-interaction-sequence-1600.webp 1600w",
+    "width": 2200,
+    "height": 1555
+  },
+  "/images/projects/touch-of-time/03-sdg-exhibition.webp": {
+    "src": "/images/optimized/touch-of-time/03-sdg-exhibition-1600.webp",
+    "srcset": "/images/optimized/touch-of-time/03-sdg-exhibition-800.webp 800w, /images/optimized/touch-of-time/03-sdg-exhibition-1600.webp 1600w",
+    "width": 2500,
+    "height": 1667
+  }
+}

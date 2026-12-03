@@ -1,0 +1,83 @@
+{
+  "version": "2026-11-16",
+  "categories": [
+    {
+      "id": "ux-ui",
+      "label": "UX/UI Design",
+      "description": "Digital journeys, information hierarchy and interfaces that make a task understandable.",
+      "evidence": "Task flows, interface states, prototype screens and decisions connecting a user need to an interface.",
+      "color": "#B7DFF4"
+    },
+    {
+      "id": "interaction-design",
+      "label": "Interaction Design",
+      "description": "What people do, how a system or object responds, and how feedback makes that relationship understandable.",
+      "evidence": "An input-response sequence, state changes, feedback, timing, recovery or tangible controls.",
+      "color": "#F6D886"
+    },
+    {
+      "id": "ux-research",
+      "label": "UX Research",
+      "description": "Evidence gathering and synthesis that inform a design decision.",
+      "evidence": "A documented question, method, observation or synthesis and its connection to a decision. Label research planning separately from completed research.",
+      "color": "#D4C6F1"
+    },
+    {
+      "id": "industrial-design",
+      "label": "Industrial Design",
+      "description": "Physical products: form, use, material relationships and how an object fits an everyday activity.",
+      "evidence": "Product form, drawings, prototypes or concept sequences showing physical use. Concept work alone does not establish production readiness.",
+      "color": "#BFD8B0"
+    },
+    {
+      "id": "dfm",
+      "label": "Design for Manufacturing",
+      "shortLabel": "DFM",
+      "description": "Adapting physical products to manufacturing constraints and production delivery.",
+      "evidence": "A shareable example involving technicians, engineering, suppliers, quality or production constraints. A polished render is insufficient.",
+      "color": "#F5BFA6"
+    },
+    {
+      "id": "project-management",
+      "label": "Project Management",
+      "description": "Structuring work, coordinating people and dependencies, and supporting delivery.",
+      "evidence": "Documented responsibility for scope, timing, allocation, coordination or delivery. Membership of a team alone is insufficient.",
+      "color": "#F0BED1"
+    }
+  ],
+  "aliases": {
+    "UX/UI": "ux-ui",
+    "Product Design": "industrial-design",
+    "Industrial Design": "industrial-design",
+    "DFM": "dfm",
+    "Awarded": "recognition-facet-only"
+  },
+  "navigation": [
+    {
+      "id": "industrial-design",
+      "label": "Industrial Design"
+    },
+    {
+      "id": "interaction-design",
+      "label": "Interaction Design"
+    },
+    {
+      "id": "dfm",
+      "label": "DFM"
+    },
+    {
+      "id": "awarded",
+      "label": "Awarded"
+    },
+    {
+      "id": "project-management",
+      "label": "Project Management"
+    },
+    {
+      "id": "ux-research",
+      "label": "UX Research"
+    }
+  ],
+  "navigationSource": "https://yat-tin-portfolio-site.vercel.app/work/",
+  "navigationColors": { "all": "#E9E1DA", "awarded": "#E8D7AA" }
+}

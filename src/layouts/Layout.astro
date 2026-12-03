@@ -1,0 +1,51 @@
+---
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Flower from '../components/Flower.astro';
+import site from '../../content/site.json';
+import { getProjects } from '../lib/projects';
+import '../styles/global.css';
+interface Props { title: string; description?: string; active?: string; project?: boolean; image?: string; home?: boolean; }
+const { title, description = site.home.introduction, active = 'work', project = false, image, home = false } = Astro.props;
+const projects = await getProjects();
+const canonical = site.siteUrl ? new URL(Astro.url.pathname, site.siteUrl).href : undefined;
+const socialImage = site.siteUrl && image ? new URL(image, site.siteUrl).href : undefined;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <script is:inline define:vars={{ project, home, flowerMotionMode: site.appearance.flowerMotion }}>
+    if (home) {
+      history.scrollRestoration = 'manual';
+      // Prevent an old filter hash from jumping past the homepage entrance.
+      const entryUrl = new URL(location.href);
+      entryUrl.hash = '';
+      entryUrl.searchParams.delete('category');
+      history.replaceState(history.state, '', entryUrl.pathname + entryUrl.search);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      document.documentElement.classList.add('home-entry-pending');
+      setTimeout(() => document.documentElement.classList.remove('home-entry-pending'), 4000);
+    }
+    if (project && (flowerMotionMode === 'enabled' || (flowerMotionMode !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches))) {
+      document.documentElement.classList.add('project-entry-pending');
+      setTimeout(() => document.documentElement.classList.remove('project-entry-pending'), 5000);
+    }
+  </script>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title} · {site.name}</title><meta name="description" content={description} />
+  <meta name="theme-color" content="#f5f7f9" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  {canonical && <link rel="canonical" href={canonical} />}
+  <meta property="og:title" content={`${title} · ${site.name}`} /><meta property="og:description" content={description} /><meta property="og:type" content="website" />
+  {canonical && <meta property="og:url" content={canonical} />}{socialImage && <meta property="og:image" content={socialImage} />}
+  <meta name="twitter:card" content={socialImage ? 'summary_large_image' : 'summary'} />
+</head>
+<body id="top" class:list={[{ 'home-page': home }]} data-project={project ? 'true' : 'false'}>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <SiteHeader active={active} raised={home || project} />
+  <main id="main" tabindex="-1"><slot /></main>
+  <SiteFooter />
+  <Flower motion={site.appearance.flowerMotion} destinations={['/', '/bio/', ...projects.map(p => `/projects/${p.id}/`)]} />
+  <script>import '../scripts/page.ts';</script>
+</body>
+</html>

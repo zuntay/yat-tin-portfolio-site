@@ -1,0 +1,11 @@
+---
+const { id = 'sketch-ink', class: className = '' } = Astro.props;
+---
+<svg class:list={['sketch-rule', className]} viewBox="0 0 1440 12" preserveAspectRatio="none" aria-hidden="true">
+  <defs><linearGradient id={id}><stop offset="0" stop-color="currentColor" /><stop offset="38%" stop-color="currentColor" stop-opacity=".75"/><stop offset="65%" stop-color="currentColor" stop-opacity=".25"/><stop offset="88%" stop-color="currentColor" stop-opacity=".35"/><stop offset="100%" stop-color="currentColor" stop-opacity=".5"/></linearGradient></defs>
+  <g fill="none" stroke={`url(#${id})`} stroke-linecap="round">
+    <path d="M1 7 C180 0 310 11 490 5 S790 9 961 5 S1250 5 1438 6" stroke-width="1.5"/>
+    <path d="M2 9 C188 5 289 6 470 7 S800 5 999 8 S1280 3 1439 8" stroke-width=".7"/>
+    <path d="M3 4 Q123 8 282 3 M1080 7 Q1280 10 1436 4" stroke-width=".9"/>
+  </g>
+</svg>

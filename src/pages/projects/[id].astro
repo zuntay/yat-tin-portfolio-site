@@ -1,52 +1,82 @@
 ---
-import { getCollection } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import IconArrow from '../../components/IconArrow.astro';
-import ProjectSections from '../../components/ProjectSections.astro';
-export async function getStaticPaths() { return (await getCollection('projects')).map((project) => ({ params: { id: project.id }, props: { project } })); }
-const { project } = Astro.props;
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import thinking from '../../assets/spout/thinking.svg?raw';
+import timeline from '../../assets/spout/timeline.svg?raw';
+import CategoryTag from '../../components/CategoryTag.astro';
+import { getProjects } from '../../lib/projects';
+import { imageAttributes } from '../../../scripts/responsive-images.mjs';
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, index) => ({ params: { id: project.id }, props: { project, next: projects[(index + 1) % projects.length] } }));
+}
+const { project, next } = Astro.props;
 const { data } = project;
-const slugify = (value = '') => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const sectionLabel = (section) => {
-  const source = `${section.eyebrow || ''} ${section.title || ''}`.toLowerCase();
-  if (source.includes('overview') || source.includes('concept')) return 'Overview';
-  if (source.includes('interaction')) return 'Interaction';
-  if (source.includes('decision')) return 'Decisions';
-  if (source.includes('reflection')) return 'Reflection';
-  if (source.includes('detail') || source.includes('form')) return 'Detail';
-  if (source.includes('outcome') || source.includes('final')) return 'Outcome';
-  return section.eyebrow || section.title || 'Section';
-};
-const sectionsWithIds = data.sections.map((section, index) => {
-  if (section.type === 'pdf-summary' || section.type === 'quote') return section;
-  const label = sectionLabel(section);
-  return { ...section, navId: `case-${slugify(label)}-${index + 1}`, navLabel: label };
-});
-const sectionVisuals = data.sections.flatMap((section) => {
-  if (section.type === 'split' && section.image) return [{ src: section.image, alt: section.imageAlt || '', caption: section.caption, label: section.eyebrow }];
-  if (section.type === 'gallery' && section.images) return section.images.map((image) => ({ ...image, label: section.eyebrow }));
-  return [];
-});
+const { Content, headings } = await render(project);
+const sections = project.id === 'smeg-citrus-juicer-spout' ? [{slug:'reframing-the-brief',text:'Design thinking'},{slug:'two-development-routes',text:'Development timeline'},{slug:'outcome',text:'Outcome'},{slug:'project-images',text:'Project images'}] : headings.filter(h => h.depth === 2);
 ---
-<BaseLayout title={`${data.title} — Yat Tin Lee`} description={data.summary}>
-  <article class="project-detail">
-    <div class:list={['project-hero-image', { placeholder: data.placeholder }]}><img src={data.hero} alt={data.placeholder ? '' : `${data.title} hero`} />{data.placeholder && <div><span>Project preview</span><strong>Imagery coming soon</strong></div>}</div>
-    <header class="project-hero page-pad">
-      <div class="project-title"><p class="eyebrow">{data.projectType}</p><h1>{data.title}</h1><p>{data.summary}</p></div>
-      <div class="project-meta"><div><span>Year</span><p>{data.year}</p></div><div><span>Role</span><p>{data.role}</p></div><div><span>Status</span><p>{data.status}</p></div></div>
-      <ul class="tag-list">{data.tags.map((tag) => <li>{tag}</li>)}</ul>
-      {data.badge && <div class="badge-row"><span>Award / recognition</span>{data.badge.href ? <a href={data.badge.href}>{data.badge.label} <IconArrow /></a> : <p>{data.badge.label}</p>}</div>}
-      {data.companyLogo && <img class="company-logo" src={data.companyLogo.src} alt={data.companyLogo.alt} />}
-      {data.externalLinks.length > 0 && <div class="external-links project-intro-links">{data.externalLinks.map((link) => <a href={link.href}>{link.label} <IconArrow /></a>)}</div>}
-    </header>
-    {data.placeholder && <aside class="placeholder-notice page-pad"><strong>This case study is in progress.</strong><p>The structure is ready for confirmed content. No client, process or outcome details have been assumed.</p></aside>}
-    <div class:list={['case-study-board', 'page-pad', { 'placeholder-board': data.placeholder }]}> 
-      <aside class="visual-board" id="project-images" aria-label={`${data.title} visual story`}>
-        <div class="visual-board-label"><span>Visual story</span><span>{String(sectionVisuals.length).padStart(2, '0')} frames</span></div>
-        {sectionVisuals.length > 0 ? sectionVisuals.map((visual, index) => <figure><div class="frame-index">{String(index + 1).padStart(2, '0')}</div><img src={visual.src} alt={visual.alt} loading="lazy" /><figcaption><span>{visual.label}</span>{visual.caption && <p>{visual.caption}</p>}</figcaption></figure>) : <div class="empty-visual"><span>Visual evidence</span><strong>To be added</strong></div>}
-      </aside>
-      <div class="reading-column" id="project-content"><div class="reading-label"><span>Case study</span><span>Scroll to read <IconArrow direction="down" /></span></div><ProjectSections sections={sectionsWithIds} /></div>
+<Layout title={data.title} description={data.summary} image={data.cover} project>
+  <article class="case-study">
+    <div class="case-hero"><div class="case-hero-frame"><img {...imageAttributes(data.hero || data.cover)} alt={data.heroAlt || data.coverAlt} style={`object-position: center ${data.heroPosition}`} fetchpriority="high" sizes="100vw" /></div>{data.coverNote && <p class="image-note">{data.coverNote}</p>}</div>
+    <header class="case-title" data-case-title><h1>{data.title}</h1><p class="case-subtitle">{data.subtitle}</p><div class="case-tags"><CategoryTag id={data.primaryCategory} primary />{data.secondaryCategories.map(id => <CategoryTag id={id} />)}</div><dl class="case-intro-facts">{data.role && <div><dt>My role</dt><dd>{data.role}</dd></div>}{project.id === 'smeg-citrus-juicer-spout' ? <><div><dt>Client</dt><dd>SMEG</dd></div><div><dt>Duration</dt><dd>4 months</dd></div></> : <><div><dt>Project context</dt><dd>{data.context}</dd></div><div><dt>Stage</dt><dd>{data.stage}</dd></div></>}</dl></header>
+    <div class="case-layout">
+      <aside class="case-sidebar"><div class="compact-title" aria-hidden="true"><p>{data.title}</p><CategoryTag id={data.primaryCategory} primary /></div><nav aria-label="Case study contents"><a href="#overview" class="is-current">{project.id === 'smeg-citrus-juicer-spout' ? 'Project statement' : 'Overview'}</a>{sections.map(h => <a href={`#${h.slug}`}><span class="case-nav-label">{h.text}</span>{h.slug.startsWith('outcome') && <span class="case-nav-outcome">{data.outcomeBrief}</span>}</a>)}</nav><a class="back-work" href="/#work">← All work</a></aside>
+      <div class="case-body">
+        {project.id !== 'smeg-citrus-juicer-spout' && (<section id="overview" class="case-overview" aria-labelledby="overview-title"><h2 id="overview-title" class="sr-only">Project overview</h2><p class="overview-summary">{data.summary}</p><dl class="project-facts">{data.team && <div class="wide-fact"><dt>Team</dt><dd>{data.team}</dd></div>}{data.recognition && <div class="wide-fact"><dt>Recognition</dt><dd>{data.recognition}</dd></div>}</dl>{data.outputs.length > 0 && <div class="project-outputs"><h3>What the project delivers</h3><ul>{data.outputs.map(output => <li>{output}</li>)}</ul></div>}{data.links.length > 0 && <div class="project-links">{data.links.map(link => <a class="text-link" href={link.url} target="_blank" rel="noreferrer">{link.label} ↗</a>)}</div>}</section>)}
+        {project.id === 'smeg-citrus-juicer-spout' ? <div class="spout-story prose">
+          <section id="overview" class="spout-statement"><h2>Project statement</h2><p>Customers wanted a removable spout for deeper cleaning. With the existing tooling nearing the end of its life, I managed a four-month renewal that reconsidered the spout’s cleaning experience, design and manufacture.</p></section>
+          <section id="reframing-the-brief" aria-label="Design thinking"><figure class="spout-figure" data-spout-thinking set:html={thinking} /></section>
+          <section id="two-development-routes" aria-label="Development timeline"><figure class="spout-figure" data-spout-timeline set:html={timeline} /><p class="spout-note">Phase positions are illustrative; exact dates and overlaps are being confirmed.</p></section>
+          <section id="outcome" class="spout-outcome"><h2>Outcome</h2><p class="outcome-intro">A new manufacturing route. <em>Less scrap.</em></p><p class="outcome-label">Reported manufacturing scrap</p><div class="outcome-comparison" aria-label="Previous tooling: 16 percent scrap. New tooling: close to zero percent scrap."><div><span class="outcome-value">16%</span><span class="outcome-caption">Previous tooling<br />Scrap rate</span></div><span class="outcome-arrow" aria-hidden="true">→</span><div><span class="outcome-value">~0%</span><span class="outcome-caption">New tooling<br />Reported scrap rate</span></div></div><div class="outcome-track" aria-hidden="true"><span class="outcome-track-fill"></span></div><p class="spout-note">New rate is approximate; its measurement period and exact value are being confirmed.</p><div class="outcome-feedback"><span class="outcome-label">Client feedback</span><p>The client described the result as more premium to use, with a cleaner-looking experience.</p></div></section>
+          <section id="project-images"><h2>Project images</h2><p>Original direction, final design, production, sketches and features will be added here.</p></section>
+        </div> : <div class="prose"><Content /></div>}
+      </div>
     </div>
-    <nav class="next-project page-pad"><p>Continue exploring</p><a href="/work/">All projects <IconArrow /></a></nav>
   </article>
-</BaseLayout>
+  <a class="next-project" href={`/projects/${next.id}/`}><span class="eyebrow">Next project</span><span class="next-title">{next.data.title}<span aria-hidden="true">↗</span></span><span>{next.data.subtitle}</span></a>
+<script>
+  import { viewportAppearance } from '../../lib/scroll-appearance';
+  const story = document.querySelector('.spout-story');
+  const fig = document.querySelector('[data-spout-timeline]');
+  const wipe = fig?.querySelector<SVGRectElement>('.timeline-wipe');
+  let timelineStarted = false;
+  if (wipe) wipe.setAttribute('width','0');
+  function startTimeline() {
+    if (!wipe || !fig || timelineStarted) return;
+    timelineStarted = true;
+    const sparks = fig.querySelector<SVGGElement>('.reveal-sparks');
+    let start: number | undefined;
+    function frame(now: number) { if (start === undefined) start = now; const t = Math.min((now-start)/3400,1); const progress = t < .5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2; wipe?.setAttribute('width',String(875*progress)); if(sparks){sparks.setAttribute('transform',`translate(${875*progress} 0)`);sparks.setAttribute('opacity',String(Math.max(0,Math.min(1,t*8,(1-t)*10))));} if(t<1) requestAnimationFrame(frame); }
+    requestAnimationFrame(frame);
+  }
+  if (story) {
+    const content = [...story.querySelectorAll<HTMLElement>(':scope > section:not([aria-label]) > h2, :scope > section:not([aria-label]) > p, .outcome-comparison, .outcome-feedback, .spout-note'), ...document.querySelectorAll<HTMLElement>('.case-title > h1, .case-title > p, .case-title > .case-tags, .case-intro-facts')];
+    const graphParts = [...story.querySelectorAll<SVGElement>('[data-spout-thinking] [data-stage] > text, [data-spout-thinking] [data-stage] > path, [data-spout-thinking] [data-stage] > circle, [data-spout-thinking] [data-stage] > rect, [data-spout-timeline] svg > text, [data-spout-timeline] .timeline-phase, [data-spout-timeline] .dfm-bar')];
+    content.forEach(item => item.classList.add('scroll-responsive'));
+    graphParts.forEach(item => item.classList.add('graph-scroll-responsive'));
+    let pending = false;
+    function updateScrollAppearance() {
+      pending = false;
+      const height = window.innerHeight;
+      for (const item of [...content, ...graphParts]) {
+        const rect = item.getBoundingClientRect();
+        const progress = viewportAppearance(rect.top, height);
+        item.style.setProperty('--scroll-progress', String(progress));
+      }
+      const firstBar = fig?.querySelector<SVGElement>('.signal-bar');
+      if (firstBar && firstBar.getBoundingClientRect().top <= height * .76) startTimeline();
+    }
+    function scheduleAppearance() { if (!pending) { pending = true; requestAnimationFrame(updateScrollAppearance); } }
+    window.addEventListener('scroll', scheduleAppearance, {passive: true});
+    window.addEventListener('resize', scheduleAppearance);
+    scheduleAppearance();
+  }
+
+  const outcome = document.querySelector('#outcome');
+  if (outcome) {
+    outcome.classList.add('outcome-prepared');
+    const outcomeObserver = new IntersectionObserver(entries => { if (entries[0].isIntersecting) { outcome.classList.add('outcome-active'); outcomeObserver.disconnect(); } }, {threshold: 0, rootMargin: '0px 0px -18% 0px'});
+    outcomeObserver.observe(outcome);
+  }
+</script>
+</Layout>

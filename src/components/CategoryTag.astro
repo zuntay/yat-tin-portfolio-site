@@ -1,0 +1,10 @@
+---
+import { categoryById } from '../lib/projects';
+interface Props { id: string; primary?: boolean; }
+const { id, primary = false } = Astro.props;
+const category = categoryById(id);
+---
+<span class:list={['category-tag', { 'is-primary': primary }]} style={`--category-color: ${category.color}`}>
+  {primary && <span class="primary-dot" aria-hidden="true"></span>}
+  {category.label}<span class="sr-only">{primary ? ' (primary discipline)' : ' (supporting discipline)'}</span>
+</span>

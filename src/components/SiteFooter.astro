@@ -1,0 +1,8 @@
+---
+import site from '../../content/site.json';
+import SketchRule from './SketchRule.astro';
+---
+<footer class="site-footer">
+  <SketchRule id="footer-ink" />
+  <div class="footer-content"><p>{site.name}<span>Design with care, from idea to everyday.</span></p><div>{site.email && <a href={`mailto:${site.email}`}>Get in touch ↗</a>}<a href="#top">Back to top ↑</a></div><span class="footer-note">© {new Date().getFullYear()}</span></div>
+</footer>
