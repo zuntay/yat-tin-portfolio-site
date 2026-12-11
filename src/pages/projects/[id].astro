@@ -14,6 +14,34 @@ const { project, next } = Astro.props;
 const { data } = project;
 const { Content, headings } = await render(project);
 const sections = project.id === 'smeg-citrus-juicer-spout' ? [{slug:'reframing-the-brief',text:'Design thinking'},{slug:'two-development-routes',text:'Development timeline'},{slug:'outcome',text:'Outcome'},{slug:'project-images',text:'Project images'}] : headings.filter(h => h.depth === 2);
+const routePhases = [
+  ['Design modification', 'Design ideation'],
+  ['Prototype', 'Prototype'],
+  ['Approval', 'Approval'],
+  ['Tooling design', 'Tooling redesign'],
+  ['PP', 'PP'],
+  ['MP', 'MP'],
+];
+const graphicIcons = {
+  brief: '<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M4 12a20 20 0 0 0 16 0m-8 0v3"/>',
+  goal: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+  value: '<path d="M12 3c0 6 3 9 9 9-6 0-9 3-9 9 0-6-3-9-9-9 6 0 9-3 9-9Z"/>',
+  client: '<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="currentColor"/><circle cx="15" cy="17" r="2" fill="currentColor"/>',
+  proposal: '<path d="M4 12h6m0 0c4 0 3-6 7-6h3m-10 6c4 0 3 6 7 6h3m-3-15 3 3-3 3m0 6 3 3-3 3"/>',
+} as const;
+type GraphicIcon = keyof typeof graphicIcons;
+function icon(name: GraphicIcon, x?: number, y?: number) {
+  const placement = x === undefined ? '' : ` x="${x}" y="${y}" width="19" height="19"`;
+  return `<svg${placement} class="spout-icon spout-icon--${name}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${graphicIcons[name]}</svg>`;
+}
+const thinkingGraphic = thinking.replace(/<g data-stage="0">.*?<\/g>/, '').replace('viewBox="64 0 1152 850"', 'viewBox="64 120 1152 730"')
+  .replace('<text x="64" y="185"', `${icon('brief', 64, 170)}<text x="89" y="185"`)
+  .replace('<text x="560" y="185"', `${icon('goal', 560, 170)}<text x="585" y="185"`)
+  .replace('CUSTOMER REFLECTION', 'CUSTOMER GOAL')
+  .replace('<text x="64" y="706"', `${icon('value', 64, 691)}<text x="89" y="706"`);
+const timelineGraphic = timeline.replace('viewBox="64 0 1152 850"', 'viewBox="64 0 1152 700"')
+  .replace('<text x="64" y="291"', `${icon('client', 64, 257)}<text x="64" y="291"`)
+  .replace('<text x="64" y="489"', `${icon('proposal', 64, 455)}<text x="64" y="489"`);
 ---
 <Layout title={data.title} description={data.summary} image={data.cover} project>
   <article class="case-study">
@@ -24,11 +52,90 @@ const sections = project.id === 'smeg-citrus-juicer-spout' ? [{slug:'reframing-t
       <div class="case-body">
         {project.id !== 'smeg-citrus-juicer-spout' && (<section id="overview" class="case-overview" aria-labelledby="overview-title"><h2 id="overview-title" class="sr-only">Project overview</h2><p class="overview-summary">{data.summary}</p><dl class="project-facts">{data.team && <div class="wide-fact"><dt>Team</dt><dd>{data.team}</dd></div>}{data.recognition && <div class="wide-fact"><dt>Recognition</dt><dd>{data.recognition}</dd></div>}</dl>{data.outputs.length > 0 && <div class="project-outputs"><h3>What the project delivers</h3><ul>{data.outputs.map(output => <li>{output}</li>)}</ul></div>}{data.links.length > 0 && <div class="project-links">{data.links.map(link => <a class="text-link" href={link.url} target="_blank" rel="noreferrer">{link.label} ↗</a>)}</div>}</section>)}
         {project.id === 'smeg-citrus-juicer-spout' ? <div class="spout-story prose">
-          <section id="overview" class="spout-statement"><h2>Project statement</h2><p>Customers wanted a removable spout for deeper cleaning. With the existing tooling nearing the end of its life, I managed a four-month renewal that reconsidered the spout’s cleaning experience, design and manufacture.</p></section>
-          <section id="reframing-the-brief" aria-label="Design thinking"><figure class="spout-figure" data-spout-thinking set:html={thinking} /></section>
-          <section id="two-development-routes" aria-label="Development timeline"><figure class="spout-figure" data-spout-timeline set:html={timeline} /><p class="spout-note">Phase positions are illustrative; exact dates and overlaps are being confirmed.</p></section>
+          <section id="overview" class="spout-statement">
+            <picture class="spout-statement-art" aria-hidden="true">
+              <img src="/images/spout-gallery/removal-animated.webp" alt="" width="724" height="543" />
+            </picture>
+            <h2>Project statement</h2><p>Customers wanted a removable spout for deeper cleaning. With the existing tooling nearing the end of its life, I managed a four-month renewal that reconsidered the spout’s cleaning experience, design and manufacture.</p>
+          </section>
+          <section id="reframing-the-brief" class="spout-thinking" aria-label="Design thinking">
+            <div class="spout-compare" data-gallery-reveal>
+              <h3>From request to production</h3>
+              <div class="spout-compare-frame">
+                <img src="/images/spout-gallery/after-wide.webp" alt="Final production spout design" width="1474" height="1067" loading="lazy" />
+                <img class="spout-compare-before" src="/images/spout-gallery/before-wide.webp" alt="Customer-requested spout design" width="1474" height="1067" loading="lazy" />
+                <span class="spout-compare-label spout-compare-label-before">Customer request</span>
+                <span class="spout-compare-label spout-compare-label-after">Final production</span>
+                <span class="spout-compare-divider" aria-hidden="true"><span>‹ ›</span></span>
+                <input type="range" min="0" max="100" value="50" aria-label="Compare customer request and final production design" aria-valuetext="50% customer request, 50% final production" />
+              </div>
+              <p class="spout-compare-hint">Drag to compare</p>
+            </div>
+            <figure class="spout-figure" data-spout-thinking set:html={thinkingGraphic} />
+            <div class="thinking-compact">
+              <div class="thinking-request" data-graphic-reveal>
+                <h3 class="graphic-icon-label"><Fragment set:html={icon('brief')} />Client request</h3>
+                <p>Add a handle in the next tooling so the spout can be detached.</p>
+              </div>
+              <div class="thinking-compact-goal" data-graphic-reveal>
+                <h3 class="graphic-icon-label"><Fragment set:html={icon('goal')} />Customer goal</h3>
+                <p>Better cleaning.</p>
+              </div>
+              <div class="thinking-branches" data-graphic-reveal>
+                <div class="thinking-fork" aria-hidden="true">
+                  <svg viewBox="0 0 100 40" preserveAspectRatio="none">
+                    <path d="M2 40 C2 18 50 33 50 12 M98 40 C98 18 50 33 50 12 M50 12 V1" />
+                  </svg>
+                </div>
+                <div class="thinking-branch thinking-branch--assumption"><h3>Test the assumption</h3><p>Does detachment help?</p></div>
+                <div class="thinking-branch thinking-branch--alternatives"><h3>Explore alternatives</h3><p>Are there other ways?</p></div>
+                <p class="thinking-questions">How do people clean it?<br />Why does it feel unclean or need more cleaning?</p>
+              </div>
+              <div class="thinking-value" data-graphic-reveal>
+                <h3 class="graphic-icon-label"><Fragment set:html={icon('value')} />Extra value</h3>
+                <ul>
+                  <li>Better hand feel.</li>
+                  <li>A more premium experience?</li>
+                  <li>Potential for greater revenue.</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+          <section id="two-development-routes" class="spout-timeline" aria-label="Development timeline">
+            <figure class="spout-figure" data-spout-timeline set:html={timelineGraphic} />
+            <div class="timeline-compact">
+              <header data-graphic-reveal>
+                <p class="graphic-label">Project management</p>
+                <h2>Two routes through one tooling window.</h2>
+                <p>Four months · June–September in the working sketch</p>
+              </header>
+              <table data-graphic-reveal aria-label="Development phases in sequence by route">
+                <colgroup><col class="timeline-client-col" /><col class="timeline-proposal-col" /><col class="timeline-support-col" /></colgroup>
+                <thead><tr>
+                  <th scope="col"><span class="graphic-label graphic-icon-label"><Fragment set:html={icon('client')} />Client direction</span>Modify the existing design with a handle</th>
+                  <th scope="col" colspan="2"><span class="graphic-label graphic-icon-label"><Fragment set:html={icon('proposal')} />My proposal</span>New design and manufacturing methods</th>
+                </tr></thead>
+                <tbody>{routePhases.map(([client, proposed], index) => (
+                  <tr>
+                    <td>{client}</td><td>{proposed}</td>
+                    {index === 0 && <td class="timeline-support" rowspan="3"><span class="sr-only">Parallel workstream: design for manufacture and supplier communication</span><span aria-hidden="true">DFM<br />Suppliers</span></td>}
+                    {index > 2 && <td class="timeline-spacer"></td>}
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
+          </section>
           <section id="outcome" class="spout-outcome"><h2>Outcome</h2><p class="outcome-intro">A new manufacturing route. <em>Less scrap.</em></p><p class="outcome-label">Reported manufacturing scrap</p><div class="outcome-comparison" aria-label="Previous tooling: 16 percent scrap. New tooling: close to zero percent scrap."><div><span class="outcome-value">16%</span><span class="outcome-caption">Previous tooling<br />Scrap rate</span></div><span class="outcome-arrow" aria-hidden="true">→</span><div><span class="outcome-value">~0%</span><span class="outcome-caption">New tooling<br />Reported scrap rate</span></div></div><div class="outcome-track" aria-hidden="true"><span class="outcome-track-fill"></span></div><p class="spout-note">New rate is approximate; its measurement period and exact value are being confirmed.</p><div class="outcome-feedback"><span class="outcome-label">Client feedback</span><p>The client described the result as more premium to use, with a cleaner-looking experience.</p></div></section>
-          <section id="project-images"><h2>Project images</h2><p>Original direction, final design, production, sketches and features will be added here.</p></section>
+          <section id="project-images" class="spout-gallery">
+            <h2>Project images</h2>
+            <figure data-gallery-reveal><img src="/images/spout-gallery/sketches.webp" alt="Spout design sketches and development drawings" width="1491" height="1055" loading="lazy" /><figcaption>Design development</figcaption></figure>
+            <div class="spout-gallery-pair">
+              <figure data-gallery-reveal><img src="/images/spout-gallery/assembly.webp" alt="Overhead view of the spout assembly" width="720" height="720" loading="lazy" /><figcaption>Spout assembly</figcaption></figure>
+              <figure data-gallery-reveal><img src="/images/spout-gallery/product.webp" alt="Red SMEG citrus juicer with spout" width="1086" height="1448" loading="lazy" /><figcaption>The citrus juicer</figcaption></figure>
+            </div>
+            <figure data-gallery-reveal><video controls playsinline preload="none" poster="/images/spout-gallery/assembly-poster.webp" aria-label="Spout production video"><source src="/images/spout-gallery/production.mp4" type="video/mp4" />Your browser does not support video playback.</video><figcaption>Production</figcaption></figure>
+            <figure data-gallery-reveal><img src="/images/spout-gallery/hero.webp" alt="A hand operating the red citrus juicer spout" width="1672" height="941" loading="lazy" /><figcaption>The spout in use</figcaption></figure>
+          </section>
         </div> : <div class="prose"><Content /></div>}
       </div>
     </div>
@@ -36,6 +143,13 @@ const sections = project.id === 'smeg-citrus-juicer-spout' ? [{slug:'reframing-t
   <a class="next-project" href={`/projects/${next.id}/`}><span class="eyebrow">Next project</span><span class="next-title">{next.data.title}<span aria-hidden="true">↗</span></span><span>{next.data.subtitle}</span></a>
 <script>
   import { viewportAppearance } from '../../lib/scroll-appearance';
+  const comparison = document.querySelector<HTMLElement>('.spout-compare-frame');
+  const comparisonInput = comparison?.querySelector<HTMLInputElement>('input[type="range"]');
+  comparisonInput?.addEventListener('input', () => {
+    const value = Number(comparisonInput.value);
+    comparison?.style.setProperty('--compare-position', `${value}%`);
+    comparisonInput.setAttribute('aria-valuetext', `${value}% customer request, ${100 - value}% final production`);
+  });
   const story = document.querySelector('.spout-story');
   const fig = document.querySelector('[data-spout-timeline]');
   const wipe = fig?.querySelector<SVGRectElement>('.timeline-wipe');
@@ -51,7 +165,9 @@ const sections = project.id === 'smeg-citrus-juicer-spout' ? [{slug:'reframing-t
   }
   if (story) {
     const content = [...story.querySelectorAll<HTMLElement>(':scope > section:not([aria-label]) > h2, :scope > section:not([aria-label]) > p, .outcome-comparison, .outcome-feedback, .spout-note'), ...document.querySelectorAll<HTMLElement>('.case-title > h1, .case-title > p, .case-title > .case-tags, .case-intro-facts')];
-    const graphParts = [...story.querySelectorAll<SVGElement>('[data-spout-thinking] [data-stage] > text, [data-spout-thinking] [data-stage] > path, [data-spout-thinking] [data-stage] > circle, [data-spout-thinking] [data-stage] > rect, [data-spout-timeline] svg > text, [data-spout-timeline] .timeline-phase, [data-spout-timeline] .dfm-bar')];
+    const graphParts = [...story.querySelectorAll<SVGElement>('[data-spout-thinking] [data-stage] > text, [data-spout-thinking] [data-stage] > path, [data-spout-thinking] [data-stage] > circle, [data-spout-thinking] [data-stage] > rect, [data-spout-timeline] svg > text, [data-spout-timeline] .timeline-phase, [data-spout-timeline] .dfm-bar, .spout-figure .spout-icon')];
+    content.push(...story.querySelectorAll<HTMLElement>('[data-graphic-reveal]'));
+    content.push(...story.querySelectorAll<HTMLElement>('[data-gallery-reveal]'));
     content.forEach(item => item.classList.add('scroll-responsive'));
     graphParts.forEach(item => item.classList.add('graph-scroll-responsive'));
     let pending = false;
@@ -60,11 +176,15 @@ const sections = project.id === 'smeg-citrus-juicer-spout' ? [{slug:'reframing-t
       const height = window.innerHeight;
       for (const item of [...content, ...graphParts]) {
         const rect = item.getBoundingClientRect();
+        if (!rect.width && !rect.height) continue;
         const progress = viewportAppearance(rect.top, height);
         item.style.setProperty('--scroll-progress', String(progress));
       }
       const firstBar = fig?.querySelector<SVGElement>('.signal-bar');
-      if (firstBar && firstBar.getBoundingClientRect().top <= height * .76) startTimeline();
+      if (firstBar) {
+        const bar = firstBar.getBoundingClientRect();
+        if (bar.width && bar.top <= height * .76) startTimeline();
+      }
     }
     function scheduleAppearance() { if (!pending) { pending = true; requestAnimationFrame(updateScrollAppearance); } }
     window.addEventListener('scroll', scheduleAppearance, {passive: true});

@@ -4,8 +4,21 @@ const { active = 'work', raised = false } = Astro.props;
 const logo = raised || site.appearance.logoFinish === 'raised' ? 'tin-lee-precision.svg' : 'tin-lee-engraved.svg';
 ---
 <header class:list={['site-header', { 'signature-header': raised }]}>
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+    <filter id="brand-outer-shadow" x="-30%" y="-40%" width="160%" height="190%" color-interpolation-filters="sRGB">
+      <feComponentTransfer in="SourceAlpha" result="letter-shape"><feFuncA type="linear" slope="100" /></feComponentTransfer>
+      <feGaussianBlur in="letter-shape" stdDeviation="1.1" result="blur" />
+      <feOffset in="blur" dx="0.7" dy="1.4" result="offset" />
+      <feComposite in="offset" in2="letter-shape" operator="out" result="outer" />
+      <feFlood flood-color="#202830" flood-opacity=".48" result="shadow-color" />
+      <feComposite in="shadow-color" in2="outer" operator="in" result="shadow" />
+      <feMerge><feMergeNode in="shadow" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+  </svg>
   <div class="header-inner">
-    <a class="brand" href="/" aria-label={`${site.name} — Work`} style={`--brand-mask: url(/images/brand/${logo})`}>{raised ? <span class="brand-wordmark" aria-hidden="true">Tin Lee<span class="brand-period">.</span></span> : <img src={`/images/brand/${logo.replace('.svg','.png')}`} alt="" width="210" height="320" fetchpriority="high" />}</a>
+    <a class="brand" href="/" aria-label={`${site.name} — Work`} style={`--brand-mask: url(/images/brand/${logo})`}>
+      <span class="brand-wordmark" aria-hidden="true">Tin Lee</span>
+    </a>
     <nav aria-label="Main navigation">
       <a href="/" aria-current={active === 'work' ? 'page' : undefined}><span>Work</span><span class="nav-coat" aria-hidden="true"></span></a>
       <a href="/bio/" aria-current={active === 'bio' ? 'page' : undefined}><span>Bio</span><span class="nav-coat" aria-hidden="true"></span></a>

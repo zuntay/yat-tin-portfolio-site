@@ -2,7 +2,7 @@
   --home-gutter: clamp(24px, 4.25vw, 72px);
   --home-ink: #202731;
   --header-height: 96px;
-  background: #f5f6f8;
+  background: var(--color-paper);
 }
 
 .home-page main {
@@ -24,17 +24,10 @@
   width: auto;
 }
 
-.home-page .brand img {
-  height: 58px;
-  width: auto;
-  max-width: none;
-  filter: drop-shadow(.25px .65px .5px #1e2e4370) drop-shadow(1px 1.5px 1.1px #24374b42);
-}
-
 .home-page .site-header nav {
   align-self: center;
   gap: 4px;
-  margin: 0 -7px 0 0;
+  margin: 0;
 }
 
 .home-page .site-header nav a {
@@ -327,7 +320,6 @@
 
 @media (max-width: 800px) {
   .home-page { --header-height: 80px; }
-  .home-page .brand img { height: 47px; }
   .home-page .site-header nav a { height: 66px; width: 80px; }
   .home-gallery .work-layout { grid-template-columns: 1fr; gap: 18px; }
   .home-gallery .category-filters { justify-content: flex-start; gap: 0 .25rem; }
@@ -343,15 +335,6 @@
   .home-page .flower-widget { width: 40px; left: 2px; }
 }
 
-/* A readable, horizontal signature in the same sculpted material as the controls. */
-.home-page .brand-wordmark {
-  font: 580 clamp(30px, 3vw, 43px)/1 'Newsreader', Georgia, serif;
-  letter-spacing: -.055em;
-  color: #f5f6f8;
-  text-shadow: -1px -1px 0 #fff, 1px 1px 1px #28334499, 2px 3px 2px #00000036;
-  white-space: nowrap;
-}
-.home-page .brand-period { color: #6f7d73; text-shadow: 0 1px 1px #00000030; }
 .home-statement h1 { position: relative; isolation: isolate; }
 /* Only affected letters receive a mask/filter; unaffected text has no layer. */
 @property --hero-letter-tone {

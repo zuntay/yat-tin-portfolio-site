@@ -1,10 +1,10 @@
 :root {
   /* Foundation: change these first when evolving the visual direction. */
-  --color-paper: #e6e9ef;
+  --color-paper: #faf9f7;
   --color-ink: #252c32;
   --color-muted: #626e78;
-  --color-line: #dde3e8;
-  --color-wash: #edf1f5;
+  --color-line: #e5e3df;
+  --color-wash: #f2f1ee;
   --color-focus: #456b86;
   --font-body: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-display: 'Iowan Old Style', 'Baskerville', 'Palatino Linotype', Georgia, serif;
