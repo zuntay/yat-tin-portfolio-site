@@ -13,9 +13,12 @@ const { data, id } = project;
     <span class="cover-arrow" aria-hidden="true">↗</span>
   </a>
   <div class="card-copy">
-  <div class="card-categories"><CategoryTag id={data.primaryCategory} primary />{data.secondaryCategories.slice(0, 1).map(category => <CategoryTag id={category} />)}</div>
-  <div class="card-heading"><h3><a href={`/projects/${id}/`}>{data.title}</a></h3></div>
-  <p class="card-subtitle">{data.subtitle}</p>
-  {data.recognition && <p class="card-recognition">{data.recognition}</p>}
+    <div class="card-heading"><h3><a href={`/projects/${id}/`}>{id === 'smeg-citrus-juicer-spout' ? 'Citrus Juicer Spout' : data.title}</a></h3></div>
+    <div class="card-details">
+      <p class="card-subtitle">{id === 'smeg-citrus-juicer-spout' ? 'New design reduces scrap rate from 16% to ~0%.' : data.subtitle}</p>
+      <div class="card-context"><span>{id === 'smeg-citrus-juicer-spout' ? 'Client' : 'Project'}</span><strong>{id === 'smeg-citrus-juicer-spout' ? 'SMEG' : data.context}</strong></div>
+    </div>
+    {data.recognition && <p class="card-recognition">{data.recognition}</p>}
+    <div class="card-categories"><CategoryTag id={data.primaryCategory} primary />{data.secondaryCategories.slice(0, 1).map(category => <CategoryTag id={category} />)}</div>
   </div>
 </article>

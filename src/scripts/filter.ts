@@ -4,6 +4,24 @@ const count = document.querySelector<HTMLElement>('[data-result-count]');
 const empty = document.querySelector<HTMLElement>('[data-filter-empty]');
 const sidebar = document.querySelector<HTMLElement>('.filter-sidebar');
 const grid = document.querySelector<HTMLElement>('[data-home-grid]');
+let layoutFrame = 0;
+function sizeCardRows() {
+  layoutFrame = 0;
+  cards.forEach(card => {
+    // Reserve the same space below each card without stretching its neighbours.
+    card.style.gridRowEnd = `span ${Math.ceil(card.offsetHeight + 40)}`;
+  });
+}
+function scheduleCardRows() {
+  if (!layoutFrame) layoutFrame = requestAnimationFrame(sizeCardRows);
+}
+if (grid) {
+  const cardObserver = new ResizeObserver(scheduleCardRows);
+  cards.forEach(card => cardObserver.observe(card));
+  window.addEventListener('resize', scheduleCardRows);
+  document.fonts.ready.then(scheduleCardRows);
+  scheduleCardRows();
+}
 const moves = new Map<HTMLElement, Animation>();
 let hasSelection = false;
 let selectionReachedGallery = false;

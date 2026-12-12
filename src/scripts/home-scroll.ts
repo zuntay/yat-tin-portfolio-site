@@ -328,7 +328,7 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
     const progress = reading && !glideFrame ? 0 : flightProgress;
     const flying = progress > 0 && progress < 1;
     const heroVisible = heroBottom - scrollY > 0;
-    const idle = progress === 0 && heroVisible && !reading && !document.hidden && !glideFrame;
+    const idle = progress === 0 && heroVisible && !document.hidden && !glideFrame;
     const blend = 1 - Math.exp(-Math.min(48, lastFrame ? now - lastFrame : 16) / 65);
     lastFrame = now;
 
