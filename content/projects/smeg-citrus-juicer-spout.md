@@ -1,6 +1,6 @@
 ---
 title: "SMEG citrus juicer — spout redesign"
-subtitle: "Rethinking a removable spout for cleaning and manufacture."
+subtitle: "Redesigning the spout as part of a four-month tooling renewal."
 summary: "A four-month product-renewal project connecting a removable-spout brief with cleaning evaluation, two design proposals, prototyping and a revised manufacturing route."
 outcomeBrief: "Reported scrap: 16% → ~0%."
 order: 6
