@@ -1,4 +1,28 @@
 {
+  "/images/projects/cold-foam-maker/assembly-bench.png": {
+    "src": "/images/optimized/cold-foam-maker/assembly-bench-1086.webp",
+    "srcset": "/images/optimized/cold-foam-maker/assembly-bench-800.webp 800w, /images/optimized/cold-foam-maker/assembly-bench-1086.webp 1086w",
+    "width": 1086,
+    "height": 1448
+  },
+  "/images/projects/cold-foam-maker/gauge-closed.png": {
+    "src": "/images/optimized/cold-foam-maker/gauge-closed-1086.webp",
+    "srcset": "/images/optimized/cold-foam-maker/gauge-closed-800.webp 800w, /images/optimized/cold-foam-maker/gauge-closed-1086.webp 1086w",
+    "width": 1086,
+    "height": 1448
+  },
+  "/images/projects/cold-foam-maker/gauge-open.png": {
+    "src": "/images/optimized/cold-foam-maker/gauge-open-1086.webp",
+    "srcset": "/images/optimized/cold-foam-maker/gauge-open-800.webp 800w, /images/optimized/cold-foam-maker/gauge-open-1086.webp 1086w",
+    "width": 1086,
+    "height": 1448
+  },
+  "/images/projects/cold-foam-maker/orange-studio.png": {
+    "src": "/images/optimized/cold-foam-maker/orange-studio-1600.webp",
+    "srcset": "/images/optimized/cold-foam-maker/orange-studio-800.webp 800w, /images/optimized/cold-foam-maker/orange-studio-1600.webp 1600w",
+    "width": 1670,
+    "height": 942
+  },
   "/images/projects/commute-companion/01_Cover_Calm_Commute.png": {
     "src": "/images/optimized/commute-companion/01_Cover_Calm_Commute-1600.webp",
     "srcset": "/images/optimized/commute-companion/01_Cover_Calm_Commute-800.webp 800w, /images/optimized/commute-companion/01_Cover_Calm_Commute-1600.webp 1600w",

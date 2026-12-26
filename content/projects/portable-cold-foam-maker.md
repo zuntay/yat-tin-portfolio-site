@@ -1,0 +1,19 @@
+---
+title: "Portable Cold Foam Maker"
+subtitle: "From project intervention to in-house mass production in 2½ months."
+summary: "I led the move to in-house manufacturing, screening defects in supplier parts while preparing the tooling, quality checks and production line."
+outcomeBrief: "Contract worth over A$400,000."
+order: 7
+primaryCategory: "dfm"
+secondaryCategories: ["project-management"]
+context: "Starbucks × Vitamix"
+stage: "Supplier transfer and production launch"
+role: "Project management and design for manufacture"
+cover: "/images/projects/cold-foam-maker/cover.svg"
+hero: "/images/projects/cold-foam-maker/orange-studio.png"
+coverAlt: "Vitamix portable cold foam maker on a light background"
+heroAlt: "A hand pours cold foam from the portable foam maker into a steel pitcher against an orange backdrop."
+outputs: []
+links: []
+draft: false
+---

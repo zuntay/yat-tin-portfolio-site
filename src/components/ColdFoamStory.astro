@@ -1,0 +1,231 @@
+---
+import NewYearLantern from './NewYearLantern.astro';
+import { imageAttributes } from '../../scripts/responsive-images.mjs';
+
+import '../styles/cold-foam.css';
+
+
+const inspectionViews = [
+  { file: 'gauge-open', title: 'Open fixture', description: 'The inspection fixture with its top plate removed.' },
+  { file: 'gauge-closed', title: 'Closed fixture', description: 'The same fixture with the plate in place.' },
+  { file: 'assembly-bench', title: 'Assembly', description: 'Checking the foam maker assembly at the workbench.' },
+];
+
+const videos = [
+  { preview: 'portable-foamer-short', title: 'Our new portable cold foamer', credit: 'BikolAna To Canada 🍁', platform: 'YouTube', url: 'https://www.youtube.com/shorts/aiYTtEfSkGg' },
+  { preview: 'grahamcrackers888', title: 'What kind of frother is it?', credit: '@grahamcrackers888', platform: 'TikTok', url: 'https://www.tiktok.com/@grahamcrackers888/video/7484635088521596166' },
+  { preview: 'preparation', title: 'Cold foam preparation', credit: 'We Proudly Serve Starbucks', platform: 'Vimeo', url: 'https://vimeo.com/1056871590' },
+  { preview: 'hismunch', title: 'At the cold bar', credit: '@hismunch', platform: 'TikTok', url: 'https://www.tiktok.com/@hismunch/video/7526040430010551583' },
+];
+
+---
+<div class="foam-story">
+  <section id="overview" class="foam-section foam-statement">
+    <div class="foam-intro">
+      <picture class="spout-statement-art" aria-hidden="true">
+        <img src="/images/cold-foam-maker/assembly.webp" width="1920" height="1440" alt="" loading="lazy" />
+      </picture>
+      <header data-reveal-group>
+        <span class="foam-label">Project brief</span>
+        <h2>A fixed production date and inherited tooling</h2>
+      </header>
+      <p class="foam-lead">I joined the portable cold foam maker project after the previous supplier had made the moulds. The unit was noisy in use and part quality varied. The line had to start immediately after Chinese New Year.</p>
+    </div>
+    <dl class="brief foam-brief">
+      <div><dt>Starting point</dt><dd>Existing moulds and trial parts</dd></div>
+      <div><dt>My responsibility</dt><dd>Adapt the design, agree quality checks and prepare the production line</dd></div>
+      <div><dt>Time to mass production</dt><dd>2½ months, including the shutdown</dd></div>
+    </dl>
+  </section>
+  <section id="project-timeline" class="foam-section">
+    <header data-reveal-group>
+      <span class="foam-label">Project delivery</span>
+      <h2>2½ months from intervention to mass production</h2>
+    </header>
+    <p>I had <strong>2½ months</strong> to investigate defects in the supplier’s parts and prepare our own line in parallel. We needed to finish <strong>pre-production before Chinese New Year</strong> so mass production could start as soon as the factory reopened.</p>
+    <figure class="schedule foam-schedule">
+      <svg class="horizontal" viewBox="0 -24 1100 449" role="img" aria-labelledby="foam-time-title foam-time-description">
+        <title id="foam-time-title">Two workstreams converged at the production takeover</title>
+        <desc id="foam-time-description">On the supplier tooling track, we investigated noise, trialled a centring change and used a gauge to screen incoming parts. More than 50% of the parts screened failed inspection. In parallel, we worked on DFM, prototype trials, tooling planning, jigs, fixtures, line setup and certification requirements. The client retired its supplier’s tooling and moved all production to us 1½ months before Chinese New Year. We ran pre-production before the shutdown, then started mass production immediately on return and shipped.</desc>
+        <defs><clipPath id="foamTimeReveal"><rect class="wipe" y="-24" width="1100" height="449" /></clipPath></defs>
+        <g class="months"><text x="12" y="27">Intervention</text><text x="485" y="27">1½ months before Chinese New Year</text><text x="920" y="27">On return</text></g>
+
+        <g clip-path="url(#foamTimeReveal)">
+          <g class="foam-holiday">
+            <path d="M849 -6h58v413l-29-10-29 10z" fill="#a4202b"/>
+            <path d="M853 -2h50v402l-25-9-25 9z" fill="none" stroke="#e5b96b" stroke-width=".8"/>
+            <path d="M846 -7h64" stroke="#bf914a" stroke-width="4" stroke-linecap="round"/>
+            <g transform="translate(878 41) scale(1.15)"><NewYearLantern /></g>
+            <text transform="translate(884 238) rotate(-90)" text-anchor="middle" class="foam-holiday-label">Chinese New Year shutdown</text>
+          </g>
+          <g class="tracks">
+            <path stroke="#2094a4" d="M14 134H206 M221 134H360 C422 134 428 215 485 215"/>
+            <path stroke="#8963c3" d="M14 297H206 M221 297H360 C422 297 428 215 485 215"/>
+            <path stroke="#4976c9" d="M485 215H835"/>
+            <path stroke="#885bc9" d="M920 215H1084"/>
+          </g>
+          <text x="12" y="78" class="teal">Existing supplier tooling</text>
+          <text x="12" y="111">Diagnose noise</text>
+          <text x="221" y="111">Trial centring change</text>
+          <path d="M276 140V153" fill="none" stroke="#157887"/>
+          <rect x="12" y="153" width="344" height="68" rx="9" fill="#e5efed"/>
+          <text x="26" y="195" class="foam-reject-number">&gt;50%</text>
+          <text x="113" y="182" class="teal">of supplier parts screened</text>
+          <text x="113" y="204" class="small">failed the gauge check</text>
+
+          <text x="12" y="246" class="violet">In-house production readiness</text>
+          <text x="12" y="274">DFM and trials</text>
+          <text x="221" y="274">Plan the production line</text>
+          <path d="M14 338H385" fill="none" stroke="#8963c3" stroke-width="4" stroke-linecap="round"/>
+          <text x="12" y="325" class="small">Jigs, fixtures and certification preparation in parallel</text>
+
+          <circle class="gate" cx="485" cy="215" r="10"/><circle cx="485" cy="215" r="3.5" fill="#4265ad"/>
+          <path fill="none" stroke="#4265ad" d="M485 202V92H500"/>
+          <text x="510" y="83" class="blue">Formal takeover</text>
+          <text x="510" y="117" class="emphasis">Production moves in-house</text>
+          <text x="510" y="143" class="small">Client retires previous supplier’s tooling</text>
+          <text x="667" y="191" text-anchor="middle">PP · Pre-production</text>
+          <text x="667" y="246" class="small" text-anchor="middle">Run the line and verify quality</text>
+          <text x="920" y="191" class="violet">MP</text>
+          <text x="920" y="246">Mass production</text>
+          <text x="920" y="276" class="small">Start immediately</text>
+          <text x="920" y="314" class="violet">→ Ship</text>
+        </g>
+      </svg>
+      <svg class="vertical" viewBox="0 0 360 686" role="img" aria-labelledby="foam-time-mobile-title foam-time-mobile-description">
+        <title id="foam-time-mobile-title">Two workstreams converged at the production takeover</title>
+        <desc id="foam-time-mobile-description">More than 50% of supplier parts screened with the gauge failed inspection. At the same time, we prepared in-house production through DFM, prototype trials, tooling, fixtures, line setup and certification planning. The client retired the previous supplier’s tooling and moved full production to us 1½ months before Chinese New Year. Pre-production was completed before the shutdown. Mass production started on return, followed by shipment.</desc>
+        <defs><clipPath id="foamMobileReveal"><rect class="wipe" width="360" height="686"/></clipPath></defs>
+        <g clip-path="url(#foamMobileReveal)">
+          <text x="4" y="25" class="months">Intervention · two parallel tracks</text>
+
+          <text x="5" y="69" class="teal">Supplier tooling</text>
+          <text x="5" y="96" class="small">Diagnose noise</text>
+          <text x="5" y="117" class="small">Trial centring change</text>
+          <rect x="3" y="133" width="172" height="98" rx="7" fill="#e5efed"/>
+          <text x="12" y="164" class="foam-reject-number">&gt;50% failed</text>
+          <text x="12" y="188" class="small">Of supplier parts</text>
+          <text x="12" y="208" class="small">screened by gauge</text>
+          <text x="185" y="69" class="violet">In-house readiness</text>
+          <text x="185" y="96" class="small">DFM and trials</text>
+          <text x="185" y="117" class="small">Plan the production line</text>
+          <text x="185" y="138" class="small">Build jigs and fixtures</text>
+          <text x="185" y="159" class="small">Prepare for certification</text>
+          <g class="tracks">
+            <path stroke="#2094a4" d="M15 241V249Q15 266 46 270L160 285Q180 289 180 300"/>
+            <path stroke="#8963c3" d="M345 177V249Q345 266 314 270L200 285Q180 289 180 300"/>
+            <path stroke="#4976c9" d="M180 300Q180 317 156 317H38Q15 317 15 339V487"/>
+            <path stroke="#885bc9" d="M15 549V666"/>
+          </g>
+          <circle class="gate" cx="180" cy="300" r="8"/>
+          <text x="35" y="349" class="blue">1½ months before the holiday</text>
+          <text x="35" y="378" class="emphasis">Production moves in-house</text>
+          <text x="35" y="404" class="small">Client retires previous supplier’s tooling</text>
+          <text x="35" y="453">PP · Pre-production</text>
+          <text x="35" y="476" class="small">Run the line and verify quality</text>
+          <g class="foam-holiday">
+            <rect x="2" y="493" width="356" height="51" rx="5" fill="#a4202b"/>
+            <rect x="6" y="497" width="348" height="43" rx="3" fill="none" stroke="#e5b96b" stroke-width=".8"/>
+            <g transform="translate(33 517) scale(.78)"><NewYearLantern /></g>
+            <text x="63" y="525" class="foam-holiday-label">Chinese New Year shutdown</text>
+          </g>
+          <text x="35" y="576" class="violet">On return</text>
+          <text x="35" y="606" class="emphasis">MP · Mass production</text>
+          <text x="35" y="639" class="small">Start immediately → Ship</text>
+        </g>
+      </svg>
+      <figcaption>Workstream timings are illustrative. DFM means design for manufacture.</figcaption>
+    </figure>
+  </section>
+  <section id="design-and-quality" class="foam-section">
+    <figure class="foam-design-views" id="cup-connection">
+      <figcaption class="foam-design-copy">
+        <header data-reveal-group>
+          <span class="foam-label">Design for manufacture</span>
+          <h2>How the cup centres on the base</h2>
+        </header>
+        <p>To address operating noise, I proposed changing how the cup locates on the base.</p>
+        <ol class="foam-key">
+          <li><strong>Cup buckle</strong>We adapted the washer beneath the cup to act as a centring buckle.</li>
+          <li><strong>Matching rim</strong>We reshaped the rim around the central hub to receive the buckle. As the cup lowers, the two features guide it into alignment.</li>
+        </ol>
+      </figcaption>
+      <div class="foam-detail-view">
+        <img src="/images/cold-foam-maker/centring-detail-clear.webp" width="1600" height="1017" loading="lazy" alt="Exploded view of the buckle beneath the cup (1), aligned above the shaped rim surrounding the base hub (2)." />
+        <span class="foam-pin cup-pin" aria-hidden="true"><b>1</b></span>
+        <span class="foam-pin base-pin" aria-hidden="true"><b>2</b></span>
+      </div>
+    </figure>
+    <figure class="foam-comparison" id="housing-comparison">
+      <div class="spout-compare-frame" data-before-label="original housing" data-after-label="my design proposal">
+        <div class="foam-comparison-image">
+          <img src="/images/cold-foam-maker/internal-design-cutout.webp" width="760" height="650" alt="My design proposal" loading="lazy" />
+          <img class="spout-compare-before" src="/images/cold-foam-maker/original-housing-cutout.webp" width="760" height="650" alt="Original housing" loading="lazy" />
+          <span class="spout-compare-divider" aria-hidden="true"></span>
+        </div>
+        <input type="range" min="0" max="100" value="50" aria-label="Compare the original housing and my design proposal" aria-valuetext="50% original housing, 50% my design proposal" />
+        <div class="foam-range-labels" aria-hidden="true">
+          <span>Original housing</span>
+          <svg class="foam-drag-cue" aria-hidden="true" viewBox="0 0 44 36" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h22M8 3 4 7l4 4m14-8 4 4-4 4" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M19 24V12a2 2 0 0 1 4 0v8-3a2 2 0 0 1 4 0v3-2a2 2 0 0 1 4 0v3-1a2 2 0 0 1 4 0v5c0 5-2 8-6 8h-3c-2 0-4-1-6-3l-6-7a2 2 0 0 1 3-3z" fill="#fffaf1" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+          <span>My design proposal</span>
+        </div>
+      </div>
+    </figure>
+  </section>
+  <section id="building-confidence" class="foam-section">
+    <header data-reveal-group>
+      <span class="foam-label">Production checks</span>
+      <h2>Screen the parts. Make assembly repeatable.</h2>
+    </header>
+    <p>I worked with the client’s engineers to agree which dimensions to check. Two sets of tools were critical to sign-off: the gauges we used to <strong>accept or reject parts</strong> and the tools operators used to <strong>repeat each installation</strong>.</p>
+    <div class="foam-controls">
+      <div><strong>3</strong><h3>Critical inspection gauges</h3><p><b>Over 50%</b> of the supplier parts we screened failed inspection. When production moved in-house, we used <b>the same three gauges</b> to inspect our own parts.</p></div>
+      <div><strong>4</strong><h3>Critical installation tools</h3><p>We standardised these tools so operators could position parts consistently from one unit to the next.</p></div>
+    </div>
+    <div class="foam-inspection">
+      {inspectionViews.map(({ file, title, description }) => (
+        <figure><img {...imageAttributes('/images/projects/cold-foam-maker/' + file + '.png')} alt={description} loading="lazy" /><figcaption>{title}</figcaption></figure>
+      ))}
+    </div>
+  </section>
+  <section id="outcome" class="foam-section">
+    <span class="foam-label">Outcome</span>
+    <div class="foam-outcome-summary">
+      <div>
+        <h2>The client moved full production to our company</h2>
+        <p>The client retired the previous supplier’s tooling and awarded us the contract to manufacture the entire foam maker. We started mass production immediately after Chinese New Year and shipped the finished units.</p>
+      </div>
+      <dl class="foam-contract">
+        <dt>Contract value</dt>
+        <dd>Over A$400,000</dd>
+      </dl>
+    </div>
+    <section class="foam-videos" id="video-gallery" aria-labelledby="foam-videos-heading">
+      <h3 id="foam-videos-heading">Cold foam in use</h3>
+      <div class="foam-video-table">
+        {videos.map(video => (
+          <a class="foam-video-card" data-platform={video.platform} href={video.url} target="_blank" rel="noopener noreferrer">
+            <img src={`/images/cold-foam-maker/${video.preview}-preview.webp`} alt="" loading="lazy" />
+            <span class="foam-platform">{video.platform} <span aria-hidden="true">↗</span></span>
+            <strong>{video.title}</strong>
+            <small>{video.credit}</small>
+          </a>
+        ))}
+      </div>
+    </section>
+  </section>
+  <section class="foam-section" id="international-versions">
+    <header data-reveal-group>
+      <span class="foam-label">Eight months after launch</span>
+      <h2>International versions</h2>
+    </header>
+    <p>The client approached us about producing the foam maker for additional international markets.</p>
+    <figure class="foam-flow" id="mould-flow">
+      <img src="/images/cold-foam-maker/mould-flow.gif" width="1440" height="1080" loading="lazy" alt="Animated mould-filling simulation showing the flow of plastic from the runner into the part." />
+      <figcaption><strong>Mould fill study</strong> The colours show when molten plastic reaches each part of the cavity. Blue fills first.</figcaption>
+    </figure>
+  </section>
+</div>
