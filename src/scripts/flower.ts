@@ -9,6 +9,7 @@ if (button) {
   const motionMode = button.dataset.motion || 'system';
   const canAnimate = () => motionMode === 'enabled' || (motionMode !== 'off' && !motionPreference.matches);
   let rotation = 0;
+  let deckRotation = 0;
   let frame: number | null = null;
   let navigationTimer: ReturnType<typeof setTimeout> | null = null;
   let spin: { start: number; from: number; duration: number } | null = null;
@@ -24,7 +25,7 @@ if (button) {
   const render = () => {
     const scrollRotation = canAnimate() ? window.scrollY * flowerMotion.scrollDegreesPerPixel : 0;
     petals.forEach(petal => {
-      petal.style.transform = `rotate(${(rotation + scrollRotation).toFixed(2)}deg)`;
+      petal.style.transform = `rotate(${(rotation + deckRotation + scrollRotation).toFixed(2)}deg)`;
     });
   };
 
@@ -61,6 +62,7 @@ if (button) {
     spin = null;
     tracks.clear();
     rotation = 0;
+    deckRotation = 0;
     reveal?.cancel();
     reveal = null;
     document.documentElement.classList.remove('project-entry-pending');
@@ -81,6 +83,12 @@ if (button) {
       navigationTimer = null;
       window.location.assign(destination);
     }, flowerMotion.navigationDelay);
+  });
+
+  window.addEventListener('home:deck-scroll', event => {
+    if (!canAnimate()) return;
+    deckRotation = (deckRotation + (event as CustomEvent<number>).detail * flowerMotion.scrollDegreesPerPixel) % 360;
+    requestFrame();
   });
 
   window.addEventListener('scroll', () => {

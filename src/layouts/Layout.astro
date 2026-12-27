@@ -17,11 +17,6 @@ const socialImage = site.siteUrl && image ? new URL(image, site.siteUrl).href : 
   <script is:inline define:vars={{ project, home, flowerMotionMode: site.appearance.flowerMotion }}>
     if (home) {
       history.scrollRestoration = 'manual';
-      // Prevent an old filter hash from jumping past the homepage entrance.
-      const entryUrl = new URL(location.href);
-      entryUrl.hash = '';
-      entryUrl.searchParams.delete('category');
-      history.replaceState(history.state, '', entryUrl.pathname + entryUrl.search);
       window.scrollTo({ top: 0, behavior: 'instant' });
       document.documentElement.classList.add('home-entry-pending');
       setTimeout(() => document.documentElement.classList.remove('home-entry-pending'), 4000);
@@ -44,7 +39,7 @@ const socialImage = site.siteUrl && image ? new URL(image, site.siteUrl).href : 
   <a class="skip-link" href="#main">Skip to content</a>
   <SiteHeader active={active} raised={home || project} />
   <main id="main" tabindex="-1"><slot /></main>
-  <SiteFooter />
+  {!home && <SiteFooter />}
   <Flower motion={site.appearance.flowerMotion} destinations={['/', '/bio/', ...projects.map(p => `/projects/${p.id}/`)]} />
   <script>import '../scripts/page.ts';</script>
 </body>

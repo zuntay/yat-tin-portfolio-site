@@ -1,6 +1,5 @@
 import { keywordDrift, keywordPull, nearestKeywordIndices } from '../lib/hero-ink';
-import { viewportAppearance } from '../lib/scroll-appearance';
-import { homeTransitionAt, galleryHandoffAt, handoffClearRate } from '../lib/home-transition';
+import { galleryHandoffAt, handoffClearRate } from '../lib/home-transition';
 import { heroMotion, planEffectGroups, proximityStrength, type InkBounds } from '../lib/hero-proximity';
 
 const statement = document.querySelector<HTMLElement>('[data-home-statement]');
@@ -62,7 +61,7 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
     }
   });
   let entering = !location.hash && window.scrollY < 2;
-  let queuedDestination: 'hero' | 'gallery' | undefined;
+  let galleryRequested = false;
   if (entering) {
     const title = statement.querySelector('h1');
     const entrance = title?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 2800, easing: 'cubic-bezier(.2,.6,.2,1)' });
@@ -82,7 +81,7 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
       blurDirty = true;
       schedule();
       previousY = window.scrollY;
-      if (queuedDestination) glideTo(queuedDestination);
+      if (galleryRequested) glideToGallery();
     });
     document.querySelectorAll('.site-header nav a').forEach((tab, i) => tab.animate([
       { opacity: 0, transform: 'translateY(7px) scale(.95)', filter: 'blur(2px)' },
@@ -111,13 +110,10 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
     return [{ source, anchor, destination, word, x: 0, y: 0, power: 0, flightScale: 1, cssX: '', cssY: '', cssPower: '' }];
   });
 
-  const sidebar = document.querySelector<HTMLElement>('.home-gallery .filter-sidebar');
   const header = document.querySelector<HTMLElement>('.site-header');
   const compact = matchMedia('(max-width: 800px)');
-  const revealTargets = [...document.querySelectorAll<HTMLElement>('[data-project-card], [data-home-reveal]')];
   let previousY = window.scrollY;
-  let restingState: 'hero' | 'gallery' = previousY < triggerLine() ? 'hero' : 'gallery';
-  let flightProgress = restingState === 'hero' ? 0 : 1;
+  let flightProgress = 0;
   let exitProgress = flightProgress;
   let glideDestination = previousY;
   let pendingFocus: HTMLElement | undefined;
@@ -134,7 +130,6 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
   let anchorBounds: Bounds[] = [];
   let heroBottom = 0;
   let lastPresentation = '';
-  let filterMotionUntil = 0;
 
   function cacheGeometry() {
     // Rebuild only when layout changes. Never regroup or measure letters on hover.
@@ -194,21 +189,21 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
     return Boolean(selection && !selection.isCollapsed && statement.contains(selection.anchorNode));
   }
 
-  function landingLine() {
-    if (!compact.matches) return window.innerHeight * .2;
-    // The menu is above the gallery on small screens. Keep it below the sticky header.
-    return Math.max(window.innerHeight * .2, (header?.offsetHeight ?? 0) + (sidebar?.offsetHeight ?? 0) + 26);
-  }
-
-  function triggerLine() {
-    return Math.max(36, window.innerHeight * .105);
-  }
-
   function galleryTarget() {
     return Math.min(
-      grid.getBoundingClientRect().top + window.scrollY - landingLine(),
+      document.getElementById('work')!.getBoundingClientRect().top + window.scrollY - (header?.offsetHeight ?? 0),
       document.documentElement.scrollHeight - window.innerHeight
     );
+  }
+
+  let deckActive = false;
+  function enterDeck() {
+    deckActive = true;
+    statement.inert = true;
+    document.documentElement.classList.add('deck-active');
+    document.body.style.setProperty('--home-flight', '1');
+    window.dispatchEvent(new Event('home:deck-enter'));
+    pendingFocus?.focus({ preventScroll: true });
   }
 
   function cancelAssist() {
@@ -218,18 +213,16 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
     document.body.classList.remove('home-handoff');
   }
 
-  function glideTo(state: 'hero' | 'gallery') {
-    if (entering) { queuedDestination = state; return; }
-    if (glideFrame) return;
+  function glideToGallery() {
+    if (entering) { galleryRequested = true; return; }
+    if (deckActive || glideFrame) return;
     pointer = null;
     blurUntil = 0;
     statement.inert = true;
     document.body.classList.add('home-handoff');
-    if (state === 'hero') window.dispatchEvent(new Event('home:reset-filter'));
     const from = window.scrollY;
-    glideDestination = state === 'gallery' ? Math.max(0, galleryTarget() - (stream?.offsetHeight ?? 0) * (1 - flightProgress)) : 0;
+    glideDestination = Math.max(0, galleryTarget() - (stream?.offsetHeight ?? 0) * (1 - flightProgress));
     const destination = glideDestination;
-    restingState = state;
     keywords.forEach(item => {
       const sourceFont = getComputedStyle(item.source);
       const destinationFont = getComputedStyle(item.destination);
@@ -239,13 +232,13 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
     });
     // Freeze the current viewport of the loop. No new thumbnails feed in during exit.
     if (streamTrack) streamTrack.style.setProperty('animation-play-state', 'paused', 'important');
-    if (state === 'gallery') streamTrack?.querySelectorAll<HTMLElement>('.stream-thumbnail').forEach(card => {
+    streamTrack?.querySelectorAll<HTMLElement>('.stream-thumbnail').forEach(card => {
       const rect = card.getBoundingClientRect();
       card.style.visibility = rect.right <= 0 || rect.left >= innerWidth ? 'hidden' : 'visible';
     });
     if (statement.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
     const start = performance.now();
-    let clearAt: number | null = state === 'hero' ? 0 : null;
+    let clearAt: number | null = null;
     // Include already-releasing units, not just the current active set. Their
     // filters must finish before a large scrolling surface starts moving.
     const clearing = effectUnits.filter(unit => unit.element.hasAttribute('data-affected'));
@@ -273,10 +266,10 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
     if (animations.length) Promise.all(animations.map(animation => animation.finished.catch(() => {}))).then(finishClear);
     else finishClear();
     function step(now: number) {
-      const timeline = state === 'gallery' ? galleryHandoffAt(now - start, clearAt) : homeTransitionAt(now - start, state);
+      const timeline = galleryHandoffAt(now - start, clearAt);
       exitProgress = timeline.exit;
       flightProgress = timeline.flight;
-      const scrollProgress = state === 'gallery' ? timeline.flight : 1 - timeline.flight;
+      const scrollProgress = timeline.flight;
       window.scrollTo({ top: from + (destination - from) * scrollProgress, behavior: 'instant' });
       // One render per flight frame, rather than two competing RAF loops.
       if (frame) cancelAnimationFrame(frame);
@@ -288,12 +281,9 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
         statement.inert = false;
         document.body.classList.remove('home-handoff');
         previousY = window.scrollY;
-        pendingFocus?.focus({ preventScroll: true });
+        enterDeck();
         pendingFocus = undefined;
-        if (state === 'hero') {
-          window.dispatchEvent(new Event('home:reset-filter'));
-          resumeStream();
-        }
+
       }
     }
     glideFrame = requestAnimationFrame(step);
@@ -305,24 +295,25 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
   }
 
   function onScroll() {
+    if (deckActive) return;
     if (entering) { window.scrollTo({ top: 0, behavior: 'instant' }); return; }
     const y = window.scrollY;
     const movement = y - previousY;
     previousY = y;
     if (!glideFrame && !selectionInStatement()) {
-      if (restingState === 'hero' && movement > 0) glideTo('gallery');
-      else if (restingState === 'gallery' && movement < 0 && y <= galleryTarget() + 2) glideTo('hero');
+      if (movement > 0) glideToGallery();
+
     }
     if (!glideFrame) scheduleAppearance();
   }
 
   function update(now: number) {
     frame = 0;
+    if (deckActive) return;
     // Ambient drift is cheap at 30fps; pointer interaction uses the display cadence.
     const interacting = entering || pointer !== null || now < blurUntil;
-    if (!interacting && !glideFrame && now >= filterMotionUntil && !geometryDirty && !appearanceDirty && now - lastIdlePaint < 32) { schedule(); return; }
+    if (!interacting && !glideFrame && !geometryDirty && !appearanceDirty && now - lastIdlePaint < 32) { schedule(); return; }
     lastIdlePaint = now;
-    if (now < filterMotionUntil) appearanceDirty = true;
     if (geometryDirty) cacheGeometry();
     const reading = statement.contains(document.activeElement) || selectionInStatement();
     const progress = reading && !glideFrame ? 0 : flightProgress;
@@ -342,8 +333,6 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
       return { dx, dy, distance: Math.hypot(dx, dy) };
     }) : [];
     const closest = nearestKeywordIndices(nearby.map(point => point.distance), 2);
-    const appearance = appearanceDirty ? revealTargets.map(item => item.hidden || item.contains(document.activeElement)
-      ? 1 : viewportAppearance(item.getBoundingClientRect().top, window.innerHeight)) : null;
     appearanceDirty = false;
 
     // Read the entrance animation only while it runs. After entry the same bounds
@@ -445,13 +434,12 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
       }
     }
 
-    if (appearance) revealTargets.forEach((item, i) => item.style.setProperty('--scroll-progress', String(appearance[i])));
-    if (!glideFrame && ((idle && !compact.matches) || now < filterMotionUntil)) schedule();
+    if (!glideFrame && idle && !compact.matches) schedule();
     else lastFrame = 0;
   }
 
   function schedule() {
-    if (!frame) frame = requestAnimationFrame(update);
+    if (!deckActive && !frame) frame = requestAnimationFrame(update);
   }
 
   function scheduleAppearance() {
@@ -468,29 +456,24 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
   window.addEventListener('home:category-selected', event => {
     const category = (event as CustomEvent<string>).detail;
     pendingFocus = document.querySelector<HTMLElement>(`[data-filter="${category === 'work' ? '' : category}"]`) ?? undefined;
-    glideTo('gallery');
-  });
-  window.addEventListener('home:filter-updated', event => {
-    filterMotionUntil = (event as CustomEvent<{ animated: boolean }>).detail?.animated ? performance.now() + 800 : 0;
-    scheduleAppearance();
+    glideToGallery();
   });
   // Commit before the first native scroll, then contain input until the flight lands.
   function beginScroll(direction: number) {
-    if (entering || glideFrame || selectionInStatement()) return;
-    if (restingState === 'hero' && direction > 0) glideTo('gallery');
-    else if (restingState === 'gallery' && direction < 0 && window.scrollY <= galleryTarget() + 2) glideTo('hero');
+    if (deckActive || glideFrame || selectionInStatement()) return;
+    if (direction > 0) glideToGallery();
   }
   window.addEventListener('wheel', event => {
-    if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    if (deckActive || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     beginScroll(event.deltaY);
     if ((entering || glideFrame) && event.cancelable) event.preventDefault();
   }, { passive: false });
   let touchY: number | undefined;
-  window.addEventListener('touchstart', event => { touchY = event.touches[0]?.clientY; }, { passive: true });
+  window.addEventListener('touchstart', event => { touchY = event.touches.length === 1 ? event.touches[0].clientY : undefined; }, { passive: true });
   window.addEventListener('touchmove', event => {
-    const y = event.touches[0]?.clientY;
-    if (y !== undefined && touchY !== undefined) beginScroll(touchY - y);
-    touchY = y;
+    if (deckActive || event.touches.length !== 1 || touchY === undefined) return;
+    const distance = touchY - event.touches[0].clientY;
+    if (distance > 16) beginScroll(distance);
     if ((entering || glideFrame) && event.cancelable) event.preventDefault();
   }, { passive: false });
   window.addEventListener('touchend', () => { touchY = undefined; }, { passive: true });
@@ -503,10 +486,10 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
     if ((entering || glideFrame) && scrollKeys.includes(event.key)) event.preventDefault();
     if (glideFrame && event.key === 'Escape') {
       cancelAssist();
-      flightProgress = restingState === 'gallery' ? 1 : 0;
+      flightProgress = 1;
       exitProgress = flightProgress;
-      if (restingState === 'hero') resumeStream();
       window.scrollTo({ top: glideDestination, behavior: 'instant' });
+      enterDeck();
       scheduleAppearance();
     }
   });
@@ -520,9 +503,9 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
   statement.addEventListener('pointerleave', () => { pointer = null; blurDirty = true; blurUntil = performance.now() + 700; schedule(); });
   window.addEventListener('pagehide', cancelAssist);
   window.addEventListener('pageshow', event => {
+    if (deckActive) return;
     if (event.persisted) {
       cancelAssist();
-      restingState = 'hero';
       flightProgress = exitProgress = previousY = 0;
       pendingFocus = undefined;
       resumeStream();
@@ -537,6 +520,7 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
   const observer = new ResizeObserver(scheduleAppearance);
   observer.observe(statement);
   observer.observe(grid);
+  if (location.hash === '#work' || new URLSearchParams(location.search).has('category')) enterDeck();
   document.fonts.ready.then(() => { sizeStreamCards(); geometryDirty = true; scheduleAppearance(); });
   schedule();
 }

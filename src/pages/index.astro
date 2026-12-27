@@ -1,7 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import site from '../../content/site.json';
 import registry from '../../content/categories.json';
 import { getProjects } from '../lib/projects';
 import { imageAttributes } from '../../scripts/responsive-images.mjs';
@@ -26,7 +25,6 @@ const paragraphs = [
 ];
 const disciplines = paragraphs.flatMap(paragraph => paragraph.keywords);
 const categoryLink = (id: string) => `/?category=${id}#work`;
-const outroHeadline = site.home.outroHeadline.split('\n');
 ---
 <Layout title="Work" home description="Tin Lee is a Sydney-based designer working across industrial design, interaction design and product development.">
   <section class="home-hero home-statement" data-home-statement aria-labelledby="home-title">
@@ -49,7 +47,7 @@ const outroHeadline = site.home.outroHeadline.split('\n');
       <aside class="filter-sidebar">
         <nav class="category-filters" aria-label="Filter projects">
           <div class="home-filter-utilities">
-            <a href="/#work" data-filter="" style="--filter-color: #738e9a"><span class="filter-label"><span>all projects</span></span></a>
+            <a href="/#work" data-filter="" style="--filter-color: #738e9a"><span class="filter-label"><span>all works</span></span></a>
             <a href={categoryLink('awarded')} data-filter="awarded" style="--filter-color: #d7ad58" title="Award recognition, including finalists"><span class="filter-label"><span data-keyword-destination="awarded">awarded</span></span></a>
           </div>
           {disciplines.filter(({ id }) => !['work', 'awarded'].includes(id)).map(({ id, text }) => {
@@ -60,12 +58,16 @@ const outroHeadline = site.home.outroHeadline.split('\n');
         <p class="sr-only" data-result-count aria-live="polite" aria-atomic="true">{projects.length} projects</p>
         <noscript><p class="filter-help">All projects are shown. Enable JavaScript to filter by discipline.</p></noscript>
       </aside>
-      <div class="project-grid" data-home-grid>{projects.map(project => <ProjectCard project={project} />)}<div class="filter-empty" data-filter-empty hidden><p>No published projects in this discipline yet.</p><a class="text-link" href="/#work" data-filter="">View all work ↗</a></div></div>
+      <div class="deck-facets" data-deck-facets aria-label="Current project categories" hidden></div>
+      <div class="deck-board">
+      <div class="project-grid" data-home-grid>{projects.map(project => <ProjectCard project={project} />)}<div class="filter-empty" data-filter-empty hidden><p>No published projects in this discipline yet.</p><a class="text-link" href="/#work" data-filter="">View all work ↗</a></div>
+        <div class="deck-controls" hidden><button type="button" data-step="-1" aria-label="Previous project">←</button><output aria-hidden="true"></output><button type="button" data-step="1" aria-label="Next project">→</button></div>
+      </div>
+      </div>
     </div>
   </section>
-  <section class="home-outro" data-home-reveal><p class="eyebrow">{site.home.outroEyebrow}</p><h2>{outroHeadline[0]}<br/><em>{outroHeadline.slice(1).join(' ')}</em></h2><a class="text-link" href="/bio/">{site.home.bioLink} <span aria-hidden="true">↗</span></a></section>
   <script>
-    import '../scripts/filter';
+    import '../scripts/project-deck';
     import '../scripts/home-scroll';
   </script>
 </Layout>
