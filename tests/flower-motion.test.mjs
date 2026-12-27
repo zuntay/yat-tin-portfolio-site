@@ -49,7 +49,14 @@ test('automatic spins share peak speed and the first spin ramps speed without ch
  for(const duration of [1600,3600])assert.ok(Math.abs(velocity(0,duration)-flowerMotion.peakDegreesPerSecond)<.1);
  assert.ok(velocity(100,6000,800)<velocity(700,6000,800));
  assert.ok(velocity(5300,6000,800)>velocity(5900,6000,800));
- const controller=fs.readFileSync('src/scripts/entrance.ts','utf8');
- assert.doesNotMatch(controller,/flower\??\.style\.(?:opacity|setProperty)/);
- assert.doesNotMatch(fs.readFileSync('src/styles/global.css','utf8'),/\.home-entrance \.flower-widget\s*\{[^}]*opacity/);
+});
+
+test('deck scroll rotates the flower in both directions without native page movement', () => {
+  const state = setup({project:false});
+  state.events['home:deck-scroll']({detail:90});
+  state.step(16);
+  assert.equal(state.petal.style.transform, 'rotate(45.00deg)');
+  state.events['home:deck-scroll']({detail:-90});
+  state.step(32);
+  assert.equal(state.petal.style.transform, 'rotate(0.00deg)');
 });

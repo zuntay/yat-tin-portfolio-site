@@ -5,7 +5,7 @@ import { stripTypeScriptTypes } from 'node:module';
 const appearance = fs.readFileSync('src/lib/scroll-appearance.ts', 'utf8');
 const timeline = fs.readFileSync('src/lib/home-transition.ts', 'utf8').replace(/^import .*;\n/, '');
 const source = stripTypeScriptTypes(appearance + '\n' + timeline);
-const { homeTransitionAt: at, homeTransitionDuration: duration, galleryHandoffAt: handoff, handoffClearRate } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+const { galleryHandoffAt: handoff, handoffClearRate } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 test('thumbnail exit overlaps blur release while scroll waits for clear text', () => {
   assert.ok(handoff(500, null).exit > 0);
   assert.equal(handoff(2200, null).flight, 0);
@@ -28,16 +28,10 @@ test('both fresh and partially completed blur releases finish within 350ms witho
   }
 });
 test('thumbnail exit finishes before scrolling or keyword flight begins', () => {
-  assert.deepEqual(at(0, 'gallery'), { exit: 0, flight: 0, complete: false });
-  assert.ok(at(700, 'gallery').exit > 0);
-  assert.equal(at(1399, 'gallery').flight, 0);
-  assert.equal(at(1400, 'gallery').exit, 1);
-  assert.ok(at(1900, 'gallery').flight > 0);
-  assert.deepEqual(at(duration, 'gallery'), { exit: 1, flight: 1, complete: true });
-});
-test('reverse restores the floating keywords before prose and stream return', () => {
-  assert.equal(at(500, 'hero').exit, 1);
-  assert.ok(at(500, 'hero').flight < 1);
-  assert.equal(at(1250, 'hero').flight, 0);
-  assert.deepEqual(at(duration, 'hero'), { exit: 0, flight: 0, complete: true });
+  assert.deepEqual(handoff(0, 0), { exit: 0, flight: 0, complete: false });
+  assert.ok(handoff(700, 0).exit > 0);
+  assert.equal(handoff(1399, 0).flight, 0);
+  assert.equal(handoff(1400, 0).exit, 1);
+  assert.ok(handoff(1900, 0).flight > 0);
+  assert.deepEqual(handoff(2650, 0), { exit: 1, flight: 1, complete: true });
 });

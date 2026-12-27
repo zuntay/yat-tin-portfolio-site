@@ -13,7 +13,7 @@ if (button) {
   let frame: number | null = null;
   let navigationTimer: ReturnType<typeof setTimeout> | null = null;
   let spin: { start: number; from: number; duration: number } | null = null;
-  const tracks=new Map<string,{start:number;duration:number;speedRamp?:number;angle:number}>();
+  const tracks = new Map<string, { start: number; duration: number; speedRamp?: number; angle: number }>();
   let reveal: Animation | null = null;
   const main = document.querySelector<HTMLElement>('main');
 
@@ -24,7 +24,7 @@ if (button) {
 
   const render = () => {
     const scrollRotation = canAnimate() ? window.scrollY * flowerMotion.scrollDegreesPerPixel : 0;
-    petals.forEach(petal => {
+    petals.forEach((petal) => {
       petal.style.transform = `rotate(${(rotation + deckRotation + scrollRotation).toFixed(2)}deg)`;
     });
   };
@@ -36,10 +36,12 @@ if (button) {
       rotation = spin.from + spinAngle(now - spin.start, spin.duration);
       if (progress === 1) spin = null;
     }
-    for(const [id,track] of tracks){
-      const progress=Math.max(0,Math.min((now-track.start)/track.duration,1));
-      const angle=spinAngle(now-track.start,track.duration,track.speedRamp);rotation+=angle-track.angle;track.angle=angle;
-      if(progress===1)tracks.delete(id);
+    for (const [id, track] of tracks) {
+      const progress = Math.max(0, Math.min((now - track.start) / track.duration, 1));
+      const angle = spinAngle(now - track.start, track.duration, track.speedRamp);
+      rotation += angle - track.angle;
+      track.angle = angle;
+      if (progress === 1) tracks.delete(id);
     }
     render();
     if (spin || tracks.size) frame = window.requestAnimationFrame(tick);
@@ -85,15 +87,20 @@ if (button) {
     }, flowerMotion.navigationDelay);
   });
 
-  window.addEventListener('home:deck-scroll', event => {
+  window.addEventListener('home:deck-scroll', (event) => {
     if (!canAnimate()) return;
-    deckRotation = (deckRotation + (event as CustomEvent<number>).detail * flowerMotion.scrollDegreesPerPixel) % 360;
+    deckRotation =
+      (deckRotation + (event as CustomEvent<number>).detail * flowerMotion.scrollDegreesPerPixel) % 360;
     requestFrame();
   });
 
-  window.addEventListener('scroll', () => {
-    if (canAnimate()) requestFrame();
-  }, { passive: true });
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (canAnimate()) requestFrame();
+    },
+    { passive: true },
+  );
 
   // A BFCache restore must not revive a previously queued random navigation.
   window.addEventListener('pagehide', reset);
@@ -103,9 +110,18 @@ if (button) {
   motionPreference.addEventListener('change', reset);
 
   window.addEventListener('flower:spin', (event) => {
-    const detail=(event as CustomEvent<{duration:number;id?:string;startTime?:number;speedRamp?:number}>).detail;
-    if(detail.id && canAnimate()){tracks.set(detail.id,{start:detail.startTime ?? performance.now(),duration:detail.duration,speedRamp:detail.speedRamp,angle:0});requestFrame();}
-    else startSpin(detail.duration);
+    const detail = (
+      event as CustomEvent<{ duration: number; id?: string; startTime?: number; speedRamp?: number }>
+    ).detail;
+    if (detail.id && canAnimate()) {
+      tracks.set(detail.id, {
+        start: detail.startTime ?? performance.now(),
+        duration: detail.duration,
+        speedRamp: detail.speedRamp,
+        angle: 0,
+      });
+      requestFrame();
+    } else startSpin(detail.duration);
   });
   render();
   if (document.body.dataset.project === 'true' || normalizePath(location.pathname).startsWith('/projects/')) {
@@ -113,12 +129,12 @@ if (button) {
     if (canAnimate() && main) {
       reveal = main.animate([{ opacity: 0 }, { opacity: 1 }], {
         duration: flowerMotion.revealDuration,
-        easing: 'ease-out', fill: 'backwards',
+        easing: 'ease-out',
+        fill: 'backwards',
       });
       // Focus must never be trapped behind an invisible page during the reveal.
       main.addEventListener('focusin', () => reveal?.cancel(), { once: true });
     }
   }
-  button.dataset.ready='true';
   document.documentElement.classList.remove('project-entry-pending');
 }

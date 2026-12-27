@@ -79,7 +79,7 @@
 }
 
 @media (max-width: 800px) {
-  .statement-keyword:hover:not(:focus-visible):not([aria-current]):not([data-project-highlight]) {
+  .statement-keyword:hover:not(:focus-visible):not([aria-current]) {
     --keyword-emphasis: 0;
     scale: 1;
     -webkit-text-stroke-color: transparent;
@@ -115,7 +115,7 @@
   scale: 1;
 }
 
-.statement-keyword:is(:hover, :focus-visible, [aria-current], [data-project-highlight]) {
+.statement-keyword:is(:hover, :focus-visible, [aria-current]) {
   text-decoration: none;
   --keyword-emphasis: 1;
   scale: var(--keyword-hover-scale, 1.14);
@@ -209,7 +209,6 @@
   color: var(--home-ink);
   transform: translate3d(0, 0, 0) scale(1);
   text-shadow: 0 0 12px transparent, 0 0 24px transparent;
-  translate: var(--selected-float-x, 0px) var(--selected-float-y, 0px);
   transition: color 550ms ease, transform 700ms cubic-bezier(.2,.7,.2,1), text-shadow 600ms ease;
   /* These deliberate keyword interactions remain smooth under the site's
      global reduced-motion transition reset. Floating is driven separately. */
@@ -217,7 +216,7 @@
 }
 
 .home-gallery .deck-facets a .filter-label,
-.home-gallery .category-filters a:is(:hover, :focus-visible, [aria-current], [data-project-highlight]) .filter-label {
+.home-gallery .category-filters a:is(:hover, :focus-visible, [aria-current]) .filter-label {
   background: transparent;
   color: var(--filter-color, var(--home-ink));
   transform: translate3d(5px, -4px, 0) scale(1.24);
@@ -234,26 +233,10 @@
 }
 
 .home-gallery .project-cover img {
-  transition: transform 600ms ease, filter 550ms ease;
-  transition-duration: 600ms, 550ms !important;
+  transition: transform 600ms ease;
+  transition-duration: 600ms !important;
 }
-.home-gallery .card-copy { transition: opacity 550ms ease; transition-duration: 550ms !important; }
 .home-gallery .project-cover { isolation: isolate; }
-.home-gallery .project-cover::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 1;
-  opacity: 1;
-  box-shadow: none;
-  transition: opacity 550ms ease;
-  transition-duration: 550ms !important;
-}
-
-
-
 .home-filter-utilities {
   display: flex;
   flex-wrap: wrap;
@@ -267,7 +250,6 @@
 
 .home-gallery .project-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: 1px;
   width: 100%;
   margin-inline: auto;
   gap: 0 clamp(24px, 3.5vw, 54px);
@@ -284,7 +266,6 @@
 .home-gallery .project-card::before { content: ''; grid-area: 1 / 1; aspect-ratio: 1 / .88; pointer-events: none; }
 .home-gallery .project-card > .project-cover { grid-area: 1 / 1 / 3 / 2; }
 .home-gallery .project-card > .card-copy { grid-area: 2 / 1; }
-.home-gallery .filter-empty { grid-row-end: span 180; }
 
 .home-gallery .project-cover {
   height: 100%;
@@ -359,19 +340,6 @@
 
 .home-gallery :is(.card-heading, .card-subtitle) {
   text-align: center;
-}
-
-.home-gallery .project-card {
-  opacity: calc(.4 + .6 * var(--scroll-progress, 1));
-  filter: blur(calc((1 - var(--scroll-progress, 1)) * 7px));
-  translate: 0 calc((1 - var(--scroll-progress, 1)) * 24px);
-  scale: calc(.94 + .06 * var(--scroll-progress, 1));
-}
-.home-page [data-home-reveal] {
-  opacity: calc(.4 + .6 * var(--scroll-progress, 1));
-  filter: blur(calc((1 - var(--scroll-progress, 1)) * 7px));
-  transform: translateY(calc((1 - var(--scroll-progress, 1)) * 24px))
-    scale(calc(.94 + .06 * var(--scroll-progress, 1)));
 }
 
 .home-page .flower-widget {
@@ -452,7 +420,7 @@
 .deck-active, .deck-active .home-page { overflow: clip; overscroll-behavior: none; }
 .deck-active :is(.home-statement,.home-thumbnail-stream,.keyword-flight) { display: none; }
 .deck-active .home-gallery { touch-action:pinch-zoom; --filter-presence: 1; --home-flight: 1; }
-.home-gallery:not([data-deck-ready]) .project-grid { grid-auto-rows: auto; row-gap: 2rem; }
+.home-gallery:not([data-deck-ready]) .project-grid { row-gap: 2rem; }
 [data-deck-ready] .work-layout {
   height: calc(100dvh - var(--header-height));
   grid-template-columns: clamp(145px,14vw,210px) minmax(105px, .52fr) minmax(0, 2.8fr);
@@ -500,9 +468,9 @@
 [data-deck-ready] .project-card {
   position:absolute; width:min(44cqw,48cqh,420px); left:var(--active-x); top:var(--current-center,36%);
   transform:translate(-50%,-50%) rotate(var(--rotation,0deg)) scale(var(--deck-fit,1));
-  transition:left .55s, top .55s, transform .55s, filter .55s;
+  transition:left .55s, top .55s, transform .55s, filter .55s, margin-top .55s;
   transition-timing-function:cubic-bezier(.2,.75,.24,1);
-  opacity:1; filter:none; scale:none; translate:none;
+  filter:none;
 }
 [data-deck-ready] .project-card[data-place="next"] {
   --rotation:var(--angle);
@@ -533,7 +501,7 @@
   [data-deck-ready] .category-filters { flex:1; flex-flow:row wrap; }
   [data-deck-ready] .category-filters a { min-height:28px; }
   [data-deck-ready] .filter-label { padding:4px 6px; }
-  .deck-controls { gap:0; margin:0; }
+  .deck-controls { gap:0; }
   .deck-controls button { width:27px; }
   .deck-facets { flex-flow:row wrap; align-items:center; gap:8px 12px; padding:12px 6px; }
   .deck-facets a:nth-child(even) { align-self:center; }
@@ -559,7 +527,6 @@
   margin-top:-12px;
   animation-play-state:paused;
 }
-[data-deck-ready] .project-card { transition-property:left,top,transform,filter,margin-top; }
 .pile-tooltip {
   position:fixed; top:0; left:0; z-index:100; pointer-events:none;
   width:max-content; max-width:min(245px,calc(100vw - 16px)); padding:10px 14px;

@@ -5,59 +5,7 @@
   "home": {
     "headline": "I’m Tin Lee, a Sydney-based designer working across physical products and digital experiences.",
     "introduction": "I bring experience in product development, prototyping and production coordination to interaction design—connecting how things are made with how people use them.",
-    "supporting": "I’m looking to bring this practical, cross-disciplinary approach to a design team.",
-    "selectedWorkIntroduction": "Explore the work by its main design contribution, or follow the supporting disciplines within each project.",
-    "outroEyebrow": "A little more about me",
-    "outroHeadline": "From physical products\nto thoughtful interactions.",
-    "bioLink": "Meet the designer",
-    "inkRetention": {
-      "always": [
-        "Tin Lee"
-      ],
-      "afterDust": [
-        "physical products",
-        "digital experiences",
-        "development",
-        "coordination",
-        "cross-disciplinary approach",
-        "design team"
-      ]
-    },
-    "keywordInteraction": {
-      "radius": 180,
-      "maxDisplacement": 12,
-      "keywords": {
-        "physical products": [
-          "industrial-design"
-        ],
-        "digital experiences": [
-          "ux-ui",
-          "interaction-design"
-        ],
-        "development": [
-          "industrial-design",
-          "dfm"
-        ],
-        "coordination": [
-          "project-management"
-        ],
-        "cross-disciplinary approach": [
-          "industrial-design",
-          "interaction-design",
-          "ux-ui"
-        ],
-        "design team": [
-          "interaction-design",
-          "project-management"
-        ]
-      },
-      "motion": "enabled",
-      "scrollDuration": 1100,
-      "attractionRadius": 600,
-      "idleAmplitude": 1.4,
-      "minimumAttracted": 2,
-      "edgePull": 0.2
-    }
+    "supporting": "I’m looking to bring this practical, cross-disciplinary approach to a design team."
   },
   "email": "mrsundaylee@gmail.com",
   "cv": null,
