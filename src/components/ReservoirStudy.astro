@@ -1,0 +1,19 @@
+---
+interface Props { src:string; caption:string }
+const {src,caption}=Astro.props;
+---
+<svg viewBox="120 64 450 350" role="img" aria-label={caption} class="study-motion">
+  <defs>
+    <clipPath id="brewer-body">
+      <path d="M185 385L187 376L196 372Q186 163 192 135Q195 105 216 102Q257 94 301 102Q330 104 331 144Q333 218 325 369L332 366V357Q338 353 375 353V351H380V353Q414 353 424 357V367L435 372L436 381Q390 386 185 385"/>
+    </clipPath>
+    <clipPath id="brewer-tank">
+      <path clip-rule="evenodd" d="M382 149Q424 143 466 134Q480 130 484 143L506 207Q507 217 493 220L501 244Q488 261 414 271ZM466 140L492 217Q501 215 498 207L478 146Q476 135 466 140"/>
+    </clipPath>
+  </defs>
+  <image href={src} width="640" height="490" clip-path="url(#brewer-body)"/>
+  <g style="translate:0 calc(25px * (1 - var(--reveal,1)))">
+    <image href={src} width="640" height="490" clip-path="url(#brewer-tank)"/>
+  </g>
+</svg>
+<style>svg{width:100%;display:block;filter:drop-shadow(0 12px 12px #0006)}</style>

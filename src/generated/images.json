@@ -53,12 +53,6 @@
     "width": 1800,
     "height": 1100
   },
-  "/images/projects/commute-companion/05_Setup_Video_Still.png": {
-    "src": "/images/optimized/commute-companion/05_Setup_Video_Still-1158.webp",
-    "srcset": "/images/optimized/commute-companion/05_Setup_Video_Still-800.webp 800w, /images/optimized/commute-companion/05_Setup_Video_Still-1158.webp 1158w",
-    "width": 1158,
-    "height": 612
-  },
   "/images/projects/commute-companion/06_Waiting_Video_Still.png": {
     "src": "/images/optimized/commute-companion/06_Waiting_Video_Still-1212.webp",
     "srcset": "/images/optimized/commute-companion/06_Waiting_Video_Still-800.webp 800w, /images/optimized/commute-companion/06_Waiting_Video_Still-1212.webp 1212w",
@@ -93,12 +87,6 @@
     "src": "/images/optimized/lineform/05-front-reference-660.webp",
     "srcset": "/images/optimized/lineform/05-front-reference-660.webp 660w",
     "width": 660,
-    "height": 431
-  },
-  "/images/projects/lineform/06-sphere-reference.png": {
-    "src": "/images/optimized/lineform/06-sphere-reference-876.webp",
-    "srcset": "/images/optimized/lineform/06-sphere-reference-800.webp 800w, /images/optimized/lineform/06-sphere-reference-876.webp 876w",
-    "width": 876,
     "height": 431
   },
   "/images/projects/message-bento/01-concept-board.jpg": {
@@ -214,17 +202,5 @@
     "srcset": "/images/optimized/touch-of-time/01-touch-interaction-800.webp 800w, /images/optimized/touch-of-time/01-touch-interaction-1600.webp 1600w",
     "width": 2200,
     "height": 1555
-  },
-  "/images/projects/touch-of-time/02-interaction-sequence.jpg": {
-    "src": "/images/optimized/touch-of-time/02-interaction-sequence-1600.webp",
-    "srcset": "/images/optimized/touch-of-time/02-interaction-sequence-800.webp 800w, /images/optimized/touch-of-time/02-interaction-sequence-1600.webp 1600w",
-    "width": 2200,
-    "height": 1555
-  },
-  "/images/projects/touch-of-time/03-sdg-exhibition.webp": {
-    "src": "/images/optimized/touch-of-time/03-sdg-exhibition-1600.webp",
-    "srcset": "/images/optimized/touch-of-time/03-sdg-exhibition-800.webp 800w, /images/optimized/touch-of-time/03-sdg-exhibition-1600.webp 1600w",
-    "width": 2500,
-    "height": 1667
   }
 }

@@ -1,0 +1,52 @@
+<div class="display" role="img" aria-label="The cup fills in five steps as brewing progresses. The screen shows programme two, four cups and the time.">
+  <div class="glass">
+    <div class="lcd">
+      <div class="settings"><span>P1　<strong>P2</strong>　P3　P4</span><span>Auto on</span><strong>Bold</strong><span>×1　×2　×3　<strong>×4</strong></span></div>
+      <svg viewBox="0 0 200 180" fill="none" aria-hidden="true">
+        <path fill="white" d="M100 6Q74 41 100 41Q126 41 100 6"/>
+        <path d="M46 61Q48 120 74 148H145Q166 119 168 61M46 78H23Q10 78 19 103Q24 115 56 116M25 167Q27 155 45 155H167Q183 155 185 167Z" stroke="white" stroke-width="6"/>
+        {['M76 142L68 128H151L144 142Z','M67 125L62 111H157L152 125Z','M61 108L57 94H161L157 108Z','M56 91L54 77H163L161 91Z','M54 74L53 60H164L163 74Z'].map((d,i)=><path class="level" style={`--i:${i}`} d={d} fill="white"/>)}
+        <path d="M38 163H138" stroke="#ffc552" stroke-width="6" stroke-dasharray="18 2"/>
+      </svg>
+      <div class="readout"><span>02:20 <small>AM</small></span><span class="done">Enjoy!</span><span><output>100</output><small> %</small></span></div>
+    </div>
+  </div>
+  <div class="keys">{['Clean','Prog.','Auto on','Auto off','Brew / Pause','Temp.','Bold','Tone'].map(key=><span>{key}</span>)}</div>
+</div>
+<script>
+  const brewScreen = document.querySelector<HTMLElement>('.display .lcd');
+  if (brewScreen) {
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    const number = brewScreen.querySelector('output')!;
+    let timer: number | undefined;
+    let visible = false;
+    function sync() {
+      clearInterval(timer);
+      let step = motion.matches ? 1 : 5;
+      function draw() {
+        brewScreen!.style.setProperty('--step',String(step));
+        number.textContent=String(step*20);
+      }
+      draw();
+      if (visible && motion.matches) timer=window.setInterval(()=>{step=step%5+1;draw()},1500);
+    }
+    motion.addEventListener('change',sync);
+    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()},{threshold:.4}).observe(brewScreen);
+  }
+</script>
+<style>
+  .display {container-type:inline-size;margin:auto;width:100%;padding:1.2% 1.2% 0;background:linear-gradient(115deg,#75787c,#fff 30%,#969696 55%,#d8d9da);border-radius:10% 10% 5% 5% / 28% 28% 14% 14%;overflow:hidden;box-shadow:0 18px 38px #0005;}
+  .glass {background:linear-gradient(67deg,#303033,#161617 73%,#323237 73%,#181818);padding:7% 12% 4%;border-radius:9% 9% 0 0 / 31% 31% 0 0;}
+  .lcd {display:grid;grid-template-columns:1fr 1fr 1fr;align-items:stretch;color:#fff;background:linear-gradient(67deg,#101011,#232324 78%,#101011 78%);padding:3%;border-radius:1cqw;--step:5;}
+  svg {width:100%;}
+  .settings,.readout {display:flex;flex-direction:column;justify-content:space-between;font-variant-numeric:tabular-nums;}
+  .settings {color:#adb1b8;font-size:2.25cqw;}
+  strong {color:white;}
+  .readout {font:5.1cqw/1.1 monospace;text-align:right;white-space:nowrap;}
+  small,.done {font:2.2cqw var(--font-body);}
+  .done {margin-top:auto;opacity:clamp(0,var(--step) - 4,1);}
+  .level {opacity:clamp(.08,var(--step) - var(--i),1);transition:opacity .25s;}
+  .keys {display:grid;grid-template-columns:repeat(8,1fr);color:#191d23;}
+  .keys span {display:grid;place-items:center;text-align:center;padding:1.3cqw .9cqw;font:600 2.4cqw/1.15 var(--font-body);border-inline-end:1px solid #5558;background:linear-gradient(#8883,#fff5);}
+  @container(max-width:500px){.glass {padding:7% 3% 4%;}.settings,.keys span,small,.done {font-size:3cqw;}}
+</style>

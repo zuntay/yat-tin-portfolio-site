@@ -561,3 +561,35 @@
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
+
+.home-gallery :is(#project-mo-drill,#project-streamline-series,#project-rthyme,#project-seet-glasses) .card-copy {
+  background-color:rgb(250 249 247 / 78%);
+}
+.home-gallery #project-mo-drill .project-cover { background:#bde6fc; }
+.home-gallery #project-streamline-series .project-cover { background:#c9b4a4; }
+.home-gallery :is(#project-mo-drill,#project-rthyme,#project-streamline-series) .project-cover img {
+  height:62%;
+  object-position:50% center !important;
+  mask-image:linear-gradient(black 84%,transparent);
+}
+.home-gallery #project-mo-drill .project-cover {
+  background:linear-gradient(#04193291,#071628 62%),url(/media/mo-drill/track.webp) center top/auto 62% no-repeat;
+}
+.home-gallery #project-mo-drill .project-cover img { object-fit:contain; padding:5%; mask-image:none; }
+.home-gallery #project-seet-glasses {container-type:inline-size;}
+.home-gallery #project-seet-glasses .project-cover {background:#dfd2eb;}
+.home-gallery #project-seet-glasses .project-cover img {
+  height:70cqw;
+  object-position:24% center !important;
+  mask-image:linear-gradient(black 87%,transparent);
+}
+.home-gallery #project-seet-glasses[data-place="current"]:is(:hover,:focus-within,:active) .project-cover img {transform:scale(1.025);}
+.home-gallery #project-rthyme .project-cover {background:#23341a;}
+.home-gallery #project-rthyme .project-cover::before {
+  content:""; position:absolute; inset:62cqw 0 0; z-index:-1;
+  background:url(/media/rthyme/park-card.webp) center bottom/100% 820%;
+  filter:blur(12px);
+}
+.home-gallery #project-rthyme .project-cover img {height:min(62%,74cqw); mask-image:linear-gradient(black 86%,transparent);filter:none;}
+.home-gallery #project-rthyme {container-type:inline-size;}
+.home-gallery #project-rthyme[data-place="current"]:is(:hover,:focus-within,:active) .project-cover img {transform:scale(1.035);}

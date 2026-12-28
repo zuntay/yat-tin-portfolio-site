@@ -1,0 +1,80 @@
+---
+interface Props {src:string; width:number; height:number; caption:string}
+const {src,width,height,caption}=Astro.props;
+---
+<figure>
+  <div class="stage">
+    <div class="product"><img {src} {width} {height} alt={caption} loading="lazy"/></div>
+    <svg viewBox="0 0 480 392" role="img" aria-label="Schematic section through the W frame. The lens connector enters the central opening from above. The plug enters from below.">
+      <defs>
+        <linearGradient id="rail" x2="0" y2="1">
+          <stop stop-color="#e4daff"/><stop offset=".12" stop-color="#9874e0"/><stop offset=".68" stop-color="#52358a"/><stop offset=".94" stop-color="#251348"/><stop offset="1" stop-color="#bc94ff"/>
+        </linearGradient>
+        <linearGradient id="stem">
+          <stop stop-color="#7f291e"/><stop offset=".22" stop-color="#ff8a77"/><stop offset=".57" stop-color="#ed4733"/><stop offset=".95" stop-color="#982238"/><stop offset="1" stop-color="#ffab94"/>
+        </linearGradient>
+        <linearGradient id="disc" x2=".8" y2="1">
+          <stop stop-color="#eeceff"/><stop offset=".7" stop-color="#a875f0" stop-opacity=".4"/><stop offset="1" stop-color="#fcdbff" stop-opacity=".85"/>
+        </linearGradient>
+      </defs>
+      <g fill="#b8b5d0" font-size="13" letter-spacing="2" font-family="monospace"><text x="16" y="22">SECTION</text></g>
+      <path stroke="#d0f851" stroke-dasharray="4 6" d="M230 131V348" opacity=".65"/>
+      <g class="upper">
+        <path d="M215 90 Q215 74 230 74 T245 90 V198 H253 V211 H247 V274 H238 V231 H222 V274 H213 V211 H207 V198 H215Z" fill="url(#stem)" stroke="#ffae92"/>
+        <path d="M93 80 Q230 252 367 80 L367 55H93Z" fill="url(#disc)" stroke="#eadcff" stroke-width="2"/>
+        <circle cx="230" cy="127" r="9" fill="url(#stem)" stroke="#ffcfbc"/>
+        <path d="M245 178H300L312 173H322" fill="none" stroke="#ffb2a2"/>
+        <text x="328" y="180">Connector</text>
+      </g>
+      <g fill="url(#rail)" stroke="#d5bdff" stroke-width="1.6">
+        <path d="M65 211H213V274H65L73 260L65 245L73 230Z"/>
+        <path d="M247 211H395L387 230L395 245L387 260L395 274H247Z"/>
+      </g>
+      <text x="86" y="248">Frame</text>
+      <g class="lower">
+        <path d="M222 240Q230 222 238 240V274H251Q258 274 258 285H202Q202 274 209 274H222Z" fill="url(#stem)" stroke="#ffbaa8"/>
+        <path d="M258 281H298L320 298H337" stroke="#ffb2a2" fill="none"/>
+        <text x="344" y="304">Plug</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption>
+    <span data-index="01">Follow the connector from the lens to the frame.</span>
+    <span data-index="02">The stem slides through the gap in the frame.</span>
+    <span data-index="03">The plug fits into the stem from below.</span>
+  </figcaption>
+</figure>
+<style>
+figure {
+  margin:0;
+  --zoom:clamp(0,calc((var(--progress,1) - .12) * 4),1);
+  --insert:clamp(0,calc((var(--progress,1) - .42) * 4.6),1);
+  --lock:clamp(0,calc((var(--progress,1) - .69) * 5),1);
+}
+.stage {position:relative;overflow:hidden;aspect-ratio:2.05;max-height:60svh;background:radial-gradient(ellipse at 75% 50%,#302449,#100f1b 65%);}
+.product {position:absolute;inset:0;overflow:hidden;clip-path:inset(0 calc(50% * var(--zoom)) 0 0);}
+img {width:100%;height:100%;object-fit:cover;display:block;transform-origin:23% 60%;transform:translateX(2%) scale(calc(1.15 + 1.65 * var(--zoom)));}
+svg {position:absolute;inset:0 0 0 auto;width:50%;height:100%;opacity:var(--zoom);}
+.upper {transform:translateY(calc(-52px * (1 - var(--insert))));}
+.lower {transform:translateY(calc(63px * (1 - var(--lock))));}
+.upper text,.lower text,svg>text {font:500 19px var(--font-body);fill:white;}
+figcaption {display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;margin-top:1rem;font-size:clamp(.9rem,1.5cqi,1.12rem);line-height:1.45;}
+span {border-top:2px solid #48445c;padding-top:.75rem;color:var(--color-muted);}
+span::before {content:attr(data-index);display:block;font:600 .85rem monospace;margin-bottom:.4rem;}
+:global([data-step="1"]) span:first-child,:global([data-step="2"]) span:nth-child(2),:global([data-step="3"]) span:last-child {color:white;border-color:var(--accent);}
+@container(max-width:640px) {
+  .stage {aspect-ratio:auto;height:min(125cqi,62svh);}
+  .product {bottom:50%;clip-path:none;}
+  img {transform:translateX(calc(5% + 21% * var(--zoom))) scale(calc(1.09 + 1.9 * var(--zoom)));}
+  svg {top:50%;width:100%;height:50%;opacity:1;}
+  .upper text,.lower text,svg>text {font-size:23px;}
+  figcaption {display:block;}
+  span {display:block;margin-bottom:.65rem;}
+  span::before {display:inline;margin-right:.7rem;}
+  :global([data-step="1"]) span:not(:first-child),:global([data-step="2"]) span:not(:nth-child(2)),:global([data-step="3"]) span:not(:last-child){display:none;}
+}
+@media(prefers-reduced-motion:reduce),(max-height:609px) {
+  figure {--zoom:1;--insert:1;--lock:1;}
+  .stage {max-height:none;}
+}
+</style>

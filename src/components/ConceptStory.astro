@@ -1,0 +1,282 @@
+---
+import ReservoirStudy from './ReservoirStudy.astro';
+import BrewDisplay from './BrewDisplay.astro';
+import GripStudy from './GripStudy.astro';
+import DrillDetails from './DrillDetails.astro';
+import LensCombinations from './LensCombinations.astro';
+import type { CollectionEntry } from 'astro:content';
+import ProcessStudy from './ProcessStudy.astro';
+const cutout = /\/(layout|foam|shell|prototype|sketches|model|structure|sound)\.webp$/;
+const drawing = /\/(pour|plan|temple|line|postures|hip-studies)\.webp$/;
+const isolated = /\/(ruby|carry|horn|filter|finishes|streamline-series\/parts)\.webp$/;
+const processPhoto = /\/(review|paint|sample|trial|seat|site|samples|profile)\.webp$/;
+import SeatLayers from './SeatLayers.astro';
+import LensPoster from './LensPoster.astro';
+interface Props {
+  studies: NonNullable<CollectionEntry<'projects'>['data']['studies']>;
+}
+const { studies } = Astro.props;
+---
+<div class="concept-story">
+  {studies.map(({label,title,text,images,layout},index) => (
+    <section id={index ? 'study-'+index : 'overview'} class:list={[layout,{
+      "form-note":images[0].src.endsWith('/streamline-series/pour.webp'),
+      "pit-wipe":images[0].src.endsWith('/mo-drill/track.webp'),
+      feature:layout==="pair" && images.length===3,
+      dimensions:images[0].src.endsWith('/seet-glasses/plan.webp'),
+      silhouettes:images[0].src.endsWith('/seet-glasses/shield.webp'),
+      prototypes:images[0].src.endsWith('/seet-glasses/samples.webp'),
+      field:images[0].src.endsWith("/night.webp"),
+      construction:images[0].src.endsWith("/base.webp"),poster:images[0].src.endsWith("/seet-glasses/hero.webp"),leaflet:images[0].src.endsWith("/fold.webp")}]}>
+      <header>
+        <span>{String(index+1).padStart(2,"0")}　/　{label}</span>
+        <h2>{title}</h2>
+        <p>{text}</p>
+      </header>
+      <div class="studies" style={`--count:${images.length}`}>
+        {images.map(({src,width,height,caption}) => src.endsWith("/mo-drill/front-grip.webp") ? <GripStudy {src} {caption}/> : src.endsWith("/mo-drill/side-elevation.webp") ? <DrillDetails {src} {caption} {width} {height}/> : src.endsWith("/base.webp") ? <SeatLayers {src} {caption}/> : src.endsWith("/seet-glasses/hero.webp") ? <LensPoster {src} {caption} {width} {height}/> : (
+          <figure class:list={{editorial:src.endsWith('/seet-glasses/editorial.webp')}}>
+            {src.endsWith('/tank.webp') ? <ReservoirStudy {src} {caption}/> :
+            src.endsWith('/streamline-series/panel.webp') ? (
+              <div class="brew-interface">
+                <div class="views">
+                  <svg viewBox="224 140 365 290" role="img" aria-label="Overhead view of the controls and reservoir">
+                    <clipPath id="coffee-top">
+                      <path d="M258 388Q228 351 239 282C253 116 421 113 450 278L456 279Q466 243 499 237L504 210H523L524 237Q584 251 576 311Q604 409 510 417H268Q258 417 258 388"/>
+                    </clipPath>
+                    <image href="/media/streamline-series/overhead.webp" width="780" height="597" clip-path="url(#coffee-top)"/>
+                  </svg>
+                  <img {src} {width} {height} alt={caption} loading="lazy"/>
+                </div>
+                <BrewDisplay/>
+                <div class="console">
+                  <h3>Eight buttons below the display</h3>
+                  <p>We placed Brew / Pause near the centre. The buttons to its left handle cleaning and scheduling. On the right, the user can adjust the warming plate temperature, coffee strength and sound.</p>
+                </div>
+              </div>
+            ) :
+            (src.endsWith('/guide.webp') || src.endsWith('/controls.webp')) ?
+              <div class:list={["spreads",{controls:src.endsWith("/controls.webp")}]}>
+                <div class="paper" role="img" aria-label={caption}>
+                  {[0,1,2].map(i=><span style={`background-image:url(${src});background-position:${i*50}% center`}></span>)}
+                </div>
+                {(src.endsWith("/controls.webp") ? [0,2] : [0,1,2]).map(panel => <div><img {src} {width} {height} alt={panel === 0 ? caption : ""} loading="lazy" style={`transform:translateX(${panel * -100/3}%)`}/></div>)}
+              </div> :
+            cutout.test(src) ? <div class="cutout study-motion"><ProcessStudy {src} {caption}/></div> :
+            <div class:list={["art", {
+              "study-motion":drawing.test(src)||isolated.test(src)||processPhoto.test(src),
+              ink:drawing.test(src), isolated:isolated.test(src), documentary:processPhoto.test(src) && !src.endsWith("/seet-glasses/samples.webp"),
+              blueprint: src.endsWith("/drawing.webp") }]}><img {src} {width} {height} alt={caption} loading="lazy" /></div>}
+            {!src.endsWith("/panel.webp") && <figcaption>
+              {caption}
+            </figcaption>}
+          </figure>
+        ))}
+      </div>
+      {images[0].src.endsWith("/seet-glasses/shield.webp") && <LensCombinations/>}
+    </section>
+  ))}
+</div>
+<script>import '../scripts/concept-motion';</script>
+<style>
+  .concept-story { container-type:inline-size; }
+  section { padding-block:clamp(2rem,5cqi,4rem); border-top:1px solid var(--color-line); scroll-margin-top:6rem; }
+  section:first-child { padding-top:0; border:0; }
+  header { max-width:68ch; margin-bottom:1.6rem; }
+  header span { color:var(--accent); font:700 .76rem/1.5 var(--font-body); letter-spacing:.09em; text-transform:uppercase; }
+  h2 { font:600 clamp(1.9rem,5cqi,4rem)/1.02 var(--headline); letter-spacing:-.035em; margin:.55rem 0 1rem; text-wrap:balance; }
+  p { font-size:1rem; line-height:1.6; margin:0; }
+  .studies { display:grid; grid-template-columns:repeat(var(--count),minmax(0,1fr)); gap:clamp(.75rem,2cqi,1.5rem); }
+  figure { margin:0; }
+  .art { display:grid; place-items:center; overflow:hidden; background:transparent; }
+  img { display:block; width:100%; height:auto; object-fit:contain; }
+  figcaption { font-size:.88rem; line-height:1.45; color:var(--color-muted); margin-top:.6rem; }
+  .split,.reverse { display:grid; grid-template-columns:1fr 1fr; gap:5cqi; align-items:center; }
+  .reverse .studies { order:-1; }
+  .reverse .art { background:transparent; }
+  .board .art { display:block; aspect-ratio:2.2; }
+  .pair .art { aspect-ratio:1.35; }
+  .pair img { height:100%; min-height:0; }
+  .pair .art,.board .art { background:white; }
+  .pair .art.blueprint { background:#302d41; padding:6%; }
+  img[src$="/site.webp"] { aspect-ratio:1.15; object-fit:cover; object-position:50% 14%; }
+  img[src$="/trial.webp"] { object-position:50% 62%; }
+  .pair img[src$="/pour.webp"] { height:72%; }
+  .sequence img { aspect-ratio:4/5; object-fit:cover; }
+  .lineup .art { padding:10%; }
+  .lineup figcaption { text-align:center; }
+  .swatches .studies { grid-template-columns:1fr; }
+  @container (min-width:750px) {
+    section:not(.split,.reverse) header { display:grid; grid-template-columns:1fr 1.1fr; gap:0 5cqi; max-width:none; }
+    section:not(.split,.reverse) header span { grid-column:1/-1; }
+    section:not(.split,.reverse) p { margin-top:.55rem; }
+  }
+  @container (max-width:640px) {
+    .split,.reverse,.pair .studies { display:block; }
+    .pair figure + figure { margin-top:1.35rem; }
+    .sequence .studies { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .sequence figure:last-child:nth-child(odd) { grid-column:1/-1; }
+    .sequence figure:last-child:nth-child(odd) img { aspect-ratio:1.1; object-position:50% 62%; }
+    .lineup figcaption { font-size:.76rem; }
+  }
+
+  .pair .art:has(img[src$="/horn.webp"]), .wide .art:has(img[src$="/finishes.webp"]) { background:radial-gradient(ellipse,#344353,transparent 70%); }
+  .lineup .art { background:linear-gradient(120deg,transparent 30%,#243648 30% 65%,transparent 65%); }
+  .split .art:has(img[src$="/carry.webp"]) { background:linear-gradient(114deg,transparent 25%,#f46932 25% 55%,transparent 55%); }
+  .swatches.leaflet figure:first-child .art { padding:0; background:radial-gradient(ellipse,#33526c,transparent 68%); }
+  .leaflet figure:first-child img { max-width:35rem; }
+  .leaflet figure:first-child figcaption { text-align:center; }
+  .leaflet figure + figure { margin-top:1.5rem; }
+
+  .spreads > div:not(.paper) { display:none; }
+  .paper { display:flex; perspective:1300px; aspect-ratio:3; }
+  .paper span { width:33.33333%; background-size:300% 100%; }
+  .paper span:first-child { transform-origin:right; transform:rotateY(calc(84deg * var(--fold,0))); }
+  .paper span:last-child { transform-origin:left; transform:rotateY(calc(-108deg * var(--fold,0))); }
+  .paper span:nth-child(odd) { filter:brightness(calc(1 - var(--fold,0)*.52)); }
+  @container (max-width:690px) {
+    .spreads .paper { display:none; }
+    .spreads > div:not(.paper) { display:block; overflow:hidden; }
+    .spreads div img { width:300%; max-width:none; }
+    .spreads.controls div:nth-child(2) img { width:150%; }
+    .leaflet figure:first-child {perspective:800px;}
+    .leaflet figure:first-child .art {transform:rotateY(calc(var(--fold,0)*-45deg));}
+  }
+  .poster,.construction {background:radial-gradient(ellipse at 22% 50%,#31305655,transparent 53%);}
+  .poster .studies,.construction .studies { display:block; }
+  .lineup .studies { overflow:clip; padding-block:4%; background:repeating-linear-gradient(116deg,transparent 0 23%,#172b3a 23% 30%,transparent 30% 31%,#294256 31% 31.2%,transparent 31.2% 33.333%); background-position:calc(var(--progress,0)*-20cqi) center; }
+  .lineup .art {background:transparent;}
+  .lineup img { filter:drop-shadow(0 15px 10px #020a15); }
+  .lineup figure { --run:clamp(0,calc(var(--progress,.5)*2 - var(--i)),1); transform:translateY(calc(75% - var(--run)*75%)) rotate(calc(22deg - var(--run)*22deg)); opacity:calc(.2 + var(--run)*.8); }
+  .lineup figure:nth-child(1) { --i:0; }
+  .lineup figure:nth-child(2) { --i:.28; }
+  .lineup figure:nth-child(3) { --i:.56; }
+  @media(prefers-reduced-motion:no-preference) and (min-height:610px) {
+    .poster,.construction { min-height:170svh;align-items:start; }
+    .poster {min-height:245svh;}
+    :is(.poster,.construction) .studies {position:sticky;top:15svh;}
+    @container (min-width:641px) {
+      .construction header {position:sticky;top:29svh;}
+    }
+    .lineup {min-height:145svh;}
+    .lineup .studies {position:sticky;top:20svh;}
+    .lineup img {max-height:48svh;}
+  }
+  .spreads > div:not(.paper) {transform-origin:top;transform:perspective(800px) rotateX(calc(-43deg * var(--fold,0)));}
+  @media(prefers-reduced-motion:reduce) {
+    .lineup figure {transform:none;opacity:1;}
+  }
+
+  .editorial .art {position:relative;}
+  .editorial .art::after {
+    content:"";
+    position:absolute;
+    inset:auto auto 6% 8%;
+    width:42%;
+    aspect-ratio:3;
+    background:url(/media/seet-glasses/wordmark.webp) center/contain no-repeat;
+  }
+  @container (max-width:640px) {
+    @media(prefers-reduced-motion:no-preference) and (min-height:610px) {
+      .lineup .studies {top:32svh;}
+      .lineup {min-height:117svh;}
+      .construction .studies {top:24svh;}
+    }
+  }
+
+  /* Lead with the use case, then bring the source studies up to its edge. */
+  .feature .studies {grid-template-columns:repeat(2,minmax(0,1fr));gap:2.4cqi;}
+  .feature figure:first-child {grid-column:1/-1;position:relative;}
+  .feature figure:first-child .art {aspect-ratio:auto;background:none;}
+  .feature figure:first-child img {height:auto;}
+  .feature:not(.field) figure:first-child img {mask-image:linear-gradient(black 75%,transparent);}
+  .feature:not(.field) figure:first-child figcaption {position:absolute;bottom:12%;left:3%;color:white;max-width:55%;text-shadow:0 1px 5px #000;}
+  .feature:not(.field) figure:nth-child(n+2) {position:relative;margin-top:-6cqi;width:92%;}
+  .feature:not(.field) figure:nth-child(2) {justify-self:end;}
+  .feature:not(.field) figure:nth-child(n+2) .art {box-shadow:0 14px 35px #0004;}
+  .field figure:first-child .art {aspect-ratio:2.1;}
+  .field figure:first-child img {object-fit:cover;height:100%;}
+  .board .studies {grid-template-columns:1fr 34%;gap:0; align-items:start;}
+  .board figure:first-child .art {aspect-ratio:2000/1073;}
+  .board figure:nth-child(2) .art {background:linear-gradient(110deg,#182837 51%,#ff8045 51% 68%,#182837 68%);aspect-ratio:1;}
+  .board figure:nth-child(2) img {transform:scale(1.32);transform-origin:42% 52%;}
+  .board figure:nth-child(2) figcaption {padding-left:1rem;}
+  @container (max-width:640px) {
+    .feature:not(.field) figure:first-child figcaption {position:static;color:var(--color-muted);max-width:none;}
+    .feature:not(.field) figure:nth-child(n+2) {width:100%;margin-top:1.5rem;}
+    .feature:not(.field) figure:first-child img {mask-image:none;}
+    .field figure:first-child .art {aspect-ratio:1.4;}
+    .board .studies {grid-template-columns:1fr;gap:1rem;}
+    .board figure:nth-child(2) .art {aspect-ratio:1.45;}
+    .board figure:nth-child(2) img {transform:scale(1.1);height:100%;min-height:0;}
+    .board figure:nth-child(2) figcaption {padding:0;}
+  }
+
+  .cutout {display:grid;place-items:center;}
+  .pair .cutout {aspect-ratio:1.35;}
+  .sequence .cutout {aspect-ratio:4/5;}
+
+  .sequence:has(img[src$="/trial.webp"]) .studies {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .sequence:has(img[src$="/trial.webp"]) figure:first-child {grid-column:1/-1;}
+  .sequence:has(img[src$="/trial.webp"]) .cutout {aspect-ratio:2.34;}
+  .sequence:has(img[src$="/trial.webp"]) .studies img {aspect-ratio:1.2;object-position:center;}
+  .sequence:has(img[src$="/trial.webp"]) figure:last-child {grid-column:auto;}
+  .study-motion {--lift:calc(1 - var(--reveal,1));}
+  .cutout,.isolated {translate:0 calc(2rem * var(--lift));scale:calc(1 - .13 * var(--lift));opacity:calc(1 - .45 * var(--lift));}
+  .study-motion.ink {clip-path:inset(0 calc(94% * var(--lift)) 0 0);}
+  .documentary {mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent),linear-gradient(transparent,#000 9% 91%,transparent);mask-composite:intersect;}
+  .documentary img {scale:calc(1 + .12 * var(--lift));}
+
+  .dimensions .studies,.prototypes .studies,.silhouettes .studies {grid-template-columns:repeat(2,minmax(0,1fr));gap:3cqi;}
+  .dimensions figure:first-child {grid-row:span 2;align-self:center;}
+  .dimensions figure:last-child img {width:80%;}
+  .dimensions figcaption,.silhouettes figcaption,.prototypes figcaption {font-size:clamp(.95rem,1.65cqi,1.15rem);}
+  .prototypes figure:first-child,.silhouettes figure:last-child {grid-column:1/-1;}
+  .prototypes figure:not(:first-child) img {aspect-ratio:1.42;object-fit:contain;}
+  .silhouettes figure:last-child {display:grid;grid-template-columns:2fr 1fr;align-items:center;gap:3cqi;}
+  @container(max-width:680px) {
+    .dimensions .studies,.silhouettes .studies,.prototypes .studies {grid-template-columns:1fr;gap:2rem;}
+    .silhouettes figure:last-child {display:block;}
+    .dimensions figure:last-child img {width:100%;}
+    .dimensions .studies,.silhouettes .studies {margin-inline:-4cqi;}
+  }
+  .console {display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:4cqi;margin-top:4cqi;}
+  .console h3 {font-size:clamp(1.35rem,3cqi,2rem);line-height:1.15;margin:0 0 1rem;}
+  .console p+p {margin-top:.8rem;}
+  .views {display:grid;grid-template-columns:42% 58%;align-items:center;margin-bottom:3cqi;}
+  .views svg {width:100%;}
+  .views img {mask-image:linear-gradient(black 69%,transparent);margin-top:-10%;}
+
+  .feature figure:has(svg),.feature figure:has(img[src$="/filter.webp"]) {align-self:end;}
+  @container(max-width:680px){.console{grid-template-columns:1fr;}.views{grid-template-columns:1fr;justify-items:center;}.views svg {width:80%;}}
+  @container(max-width:500px){.brew-interface {margin-inline:-5cqi;}.console {padding-inline:5cqi;}}
+
+  .form-note {grid-template-columns:minmax(0,1fr) clamp(4rem,14cqi,8rem);padding-block:1.25rem;gap:3cqi;}
+  .form-note header {margin:0;}
+  .form-note h2 {font-size:clamp(1.25rem,3cqi,1.8rem);margin:.4rem 0;}
+  .form-note p {color:var(--color-muted);font-size:.95rem;max-width:58ch;}
+  .form-note figcaption,.pit-wipe figcaption {display:none;}
+  .form-note img {max-height:9rem;}
+  @container(max-width:680px){
+    .form-note {display:grid;}
+    .form-note p {font-size:.92rem;}
+    .pit-wipe .studies {grid-template-columns:1fr;}
+  }
+  @media(prefers-reduced-motion:no-preference) and (min-height:560px) {
+    .pit-wipe .studies {
+      --pin:min(28svh, max(15svh, 50svh - 28cqi));
+      --travel:72svh;
+      display:block;
+      padding:0;
+    }
+    .pit-wipe figure {position:sticky;top:var(--pin);aspect-ratio:16/9;}
+    .pit-wipe .art,.pit-wipe img {height:100%;object-fit:cover;}
+    .pit-wipe img {position:absolute;inset:0;}
+    .pit-wipe figure:last-child {
+      margin-top:-56.25cqi;
+      --edge:calc(101% - var(--phase,0) * 119%);
+      clip-path:polygon(calc(var(--edge) + 17%) 0,100% 0,100% 100%,var(--edge) 100%);
+    }
+    .pit-wipe .studies::after {content:"";display:block;height:var(--travel);}
+  }
+</style>

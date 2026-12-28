@@ -1,0 +1,28 @@
+---
+/* Trace in the source photo's coordinate system. The originals stay intact. */
+const cutouts = {
+  layout: ['12 15 448 245','M208 59L232 49 270 51 308 60 308 66 282 73 282 76 268 76 268 71 245 68 244 71 233 71 232 66 208 63Z M85 110L116 100 144 109 179 112 179 118 149 126 138 125 137 121 116 119 110 119 110 116 85 113Z M61 167L89 157 124 166 124 172 98 179 98 185 86 185 86 178 61 172Z M164 144L189 134 225 142 225 148 201 154 200 159 187 159 187 152 164 148Z M252 141L253 104 263 101 273 103 274 114 306 122 352 125 351 132 326 141 302 145 302 154 287 155 287 143 262 141Z M365 139L392 134 428 136 428 142 402 150 389 152 389 148 365 144Z M312 205L333 200 370 206 412 209 412 215 391 223 390 229 375 228 374 221 351 218 350 224 336 223 336 216 312 214Z'],
+  foam: ['0 0 376 500','M86 226L88 180 102 142Q115 117 161 98Q203 71 259 82Q285 100 275 262L256 390Q237 449 172 466Q125 419 109 373Z'],
+  shell: ['0 0 374 500','M68 181Q67 113 113 80Q175 39 253 36Q279 35 283 54Q304 170 256 394Q242 459 203 487Q170 481 100 420Q84 402 82 367Z'],
+  prototype: ['0 0 315 420','M97 156Q99 118 142 80Q176 51 225 60Q268 67 268 132Q266 225 197 331Q192 340 146 303L141 306L132 298L130 289L119 278Q98 204 97 156Z'],
+  sketches: ['0 0 420 280','M21 132L65 109 35 109 28 63 105 43 109 48 119 4 214 3 214 19 267 5 288 43 356 50 355 104 385 107 384 186 354 183 375 242 278 265 271 250 197 280 186 262 171 269 147 219 142 258 84 255 94 182 53 196Z'],
+  model: ['90 -34 315 190','M116 57L160 52 182 56 194 52 162 48 162 39 210 36 236 27 272 35 245 43 245 59 265 65 275 59 278 11 304 13 303 52 327 49 378 54 377 62 358 68 289 100 288 106 262 107 262 96 220 86 219 93 200 92 200 83 165 79 116 70Z M199 52L209 53 209 47 200 47Z'],
+  structure: ['24 85 482 206','M104 147L127 115Q271 140 377 122L398 138 396 161 111 162Z M47 237L96 184Q226 209 434 176L488 243 482 254 53 258Z'],
+  sound: ['55 5 445 210','M113 103L181 75 277 97 354 102 354 38Q379 27 402 38L405 109 475 126 475 140 414 156 414 174Q395 179 377 174L377 157 313 148 313 159Q293 165 275 159L275 143 215 135 215 145Q195 149 177 145L177 127 113 117Z'],
+};
+const {src,caption} = Astro.props;
+const name = src.split('/').pop().split('.')[0] as keyof typeof cutouts;
+const [view,path] = cutouts[name];
+---
+<svg viewBox={view} role="img" aria-label={caption} class={name}>
+  <defs><clipPath id={'study-'+name}><path d={path} clip-rule="evenodd"/></clipPath></defs>
+  <image href={src} width={name==='model'||name==='structure'||name==='sound'||name==='layout'?500:view.split(' ')[2]} height={name==='layout'?267:name==='model'?297:name==='structure'?375:name==='sound'?224:view.split(' ')[3]} preserveAspectRatio="none" clip-path={'url(#study-'+name+')'}/>
+  {name==='sound' && [0,1,2,3,4,5].map(i=>
+    <path class="wave" style={`--i:${i}`} d={`M${341-i*36} ${56-i*9} q${-8-i*6} ${12+i*6} 0 ${24+i*10}`}/>
+  )}
+</svg>
+<style>
+svg {width:100%;max-height:100%;overflow:visible;display:block;filter:drop-shadow(0 12px 9px #0006);}
+.model,.structure {filter:brightness(1.2) contrast(1.05) drop-shadow(0 12px 10px #0007);}
+.wave {stroke:var(--accent);stroke-width:4;stroke-linecap:round;fill:none;stroke-dasharray:5 8;opacity:clamp(.13,calc(var(--reveal,1)*8 - var(--i)),1);}
+</style>

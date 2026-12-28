@@ -19,6 +19,13 @@ const projects = defineCollection({
     cover: z.string(), coverAlt: z.string(), coverNote: z.string().optional(),
     heroPosition: z.enum(['top','center','bottom']).default('center'),
     thumbnailPosition: z.enum(['left', 'center', 'right']).default('center'),
+    studies: z.array(z.object({
+      label: z.string(), title: z.string(), text: z.string(),
+      layout: z.enum(['split','reverse','pair','sequence','wide','lineup','swatches','board']),
+      images: z.array(z.object({
+        src: z.string(), caption: z.string(), width: z.number(), height: z.number(),
+      })).min(1),
+    })).min(1).optional(),
     outputs: z.array(z.string()).default([]),
     links: z.array(z.object({ label: z.string(), url: z.string().refine(value =>
       /^https?:\/\//.test(value) || (/^\/(?!\/)/.test(value) && !value.includes('\\')),

@@ -1,0 +1,41 @@
+---
+interface Props {src:string;caption:string}
+const {src,caption}=Astro.props;
+---
+<svg class="study-motion grip-study" viewBox="0 0 940 940" role="img" aria-label={caption}>
+  <defs>
+    <!-- The pivot is the centre of the chuck in the original front elevation. -->
+    <path id="paddle" d="M126 57 C60 58 35 111 53 210 C86 425 63 550 31 658 C10 747 52 810 126 810 C200 810 242 747 220 658 C186 550 165 425 197 210 C217 111 190 58 126 57Z"/>
+    <clipPath id="paddle-edge"><use href="#paddle"/></clipPath>
+    <clipPath id="fixed-chuck"><circle cx="126" cy="706" r="50"/></clipPath>
+    <image id="front-view" href={src} width="260" height="825"/>
+    <pattern id="ticks" width="42" height="42" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.8" fill="#546275"/>
+    </pattern>
+  </defs>
+  <rect width="940" height="940" fill="url(#ticks)" opacity=".5"/>
+  <g fill="none" stroke="#ff8754">
+    <path d="M700 336 A525 525 0 0 1 336 700" stroke-width="4" stroke-dasharray="9 10"/>
+    <path d="M684 352L701 329L711 356M352 684L329 701L356 711" stroke-width="5"/>
+  </g>
+  <g transform="translate(196 196) rotate(180) translate(-126 -706)">
+    <use href="#paddle" fill="#223345" stroke="#9fb3c9" stroke-width="3"/>
+    <use href="#front-view" clip-path="url(#paddle-edge)" opacity=".22"/>
+    <g class="swing">
+      <use href="#front-view" clip-path="url(#paddle-edge)"/>
+    </g>
+    <use href="#front-view" clip-path="url(#fixed-chuck)"/>
+  </g>
+  <g font-family="var(--font-body)" font-size="32" font-weight="600" fill="#e5ebf5">
+    <text x="196" y="906" text-anchor="middle">Close grip</text>
+    <text x="825" y="65" text-anchor="end">Wide grip</text>
+  </g>
+</svg>
+<style>
+  svg {width:100%;display:block;}
+  .swing {transform-origin:126px 706px;transform:rotate(-90deg);}
+  @media(prefers-reduced-motion:no-preference) {
+    .swing {transform:rotate(calc(-90deg * var(--reveal,1)));}
+  }
+  @container(max-width:640px){text{font-size:43px;}svg{max-width:25rem;margin:auto;}}
+</style>

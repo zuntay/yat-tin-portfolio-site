@@ -1,0 +1,44 @@
+---
+interface Props {src:string; width:number; height:number; caption:string}
+const {src,width,height,caption}=Astro.props;
+const parts = [
+  [18,34,'Trigger','A pressure-sensitive trigger lets the operator vary the speed without shifting their grip.'],
+  [37,50,'Heat indicator','The recessed panel would change colour as the motor warms. The colour response still needs testing against measured temperatures.'],
+  [37,75,'Battery','The lower rail houses a removable battery so the crew can swap packs between jobs.'],
+  [70,67,'Rotating grip','The front handle pivots around the drill axis to give the second hand a choice of positions.'],
+  [73,15,'Chuck','A textured collar gives gloved fingers purchase when tightening or releasing a bit.']
+] as const;
+---
+<figure>
+  <div class="plate study-motion">
+    <img {src} {width} {height} alt={caption} loading="lazy"/>
+    <svg viewBox="0 0 760 500" aria-hidden="true">
+      <defs>
+        <linearGradient id="heat-coating" x2="0" y2="1">
+          <stop stop-color="#ffc537" stop-opacity=".1"/>
+          <stop offset=".64" stop-color="#ffc11a"/>
+          <stop offset="1" stop-color="#ff5416"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#heat-coating)" d="M201 136 C278 116 370 180 383 252 Q395 329 339 332 L188 337 Q201 308 203 239 Q214 162 201 136Z"/>
+    </svg>
+    {parts.map(([x,y],i)=><b aria-hidden="true" style={`left:${x}%;top:${y}%`}>{i+1}</b>)}
+  </div>
+  <figcaption>
+    <ol>
+      {parts.map(([,,name,description],i)=><li><strong><b aria-hidden="true">{i+1}</b>{name}</strong>{description}</li>)}
+    </ol>
+  </figcaption>
+</figure>
+<style>
+  figure {margin:0;}
+  .plate {position:relative;background:white;border:clamp(8px,2cqi,28px) solid white;}
+  img,svg {display:block;width:100%;height:auto;}
+  svg {position:absolute;inset:0;mix-blend-mode:multiply;opacity:var(--reveal,1);}
+  b {display:grid;place-items:center;background:#101d2c;color:#fff;box-shadow:0 0 0 2px #ff8547;border-radius:50%;font:700 clamp(.82rem,1.6cqi,1rem)/1 var(--font-body);width:2em;height:2em;}
+  .plate b {position:absolute;transform:translate(-50%,-50%);}
+  ol {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1.5rem 2rem;padding:0;margin:1.7rem 0 0;list-style:none;}
+  li {color:var(--color-muted);font-size:1rem;line-height:1.55;}
+  strong {display:flex;align-items:center;gap:.8rem;margin-bottom:.65rem;color:var(--color-ink);font-size:1.1rem;}
+  @container(max-width:480px){.plate b {font-size:.75rem;width:1.65em;height:1.65em;}}
+</style>

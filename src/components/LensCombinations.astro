@@ -1,0 +1,20 @@
+---
+const pairings = [
+  'A tilted coral lens and a round blue lens on a violet W frame.',
+  'Two violet ovals at different angles with a small amber circle on the left.',
+  'Pink circles layered over an aqua oval and an angular aqua lens.',
+];
+---
+<div class="pairings">
+  {pairings.map((alt,index) => (
+    <img src={`/media/seet-glasses/socket-${index}.webp`} {alt} width="886" height="443" loading="lazy" />
+  ))}
+</div>
+<style>
+  .pairings {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5cqi;margin-top:3cqi;}
+  img {display:block;width:100%;aspect-ratio:2;height:auto;object-fit:contain;background:#09091b;}
+
+  @container(max-width:680px) {
+    .pairings {grid-template-columns:1fr;gap:1rem;max-width:22rem;margin:2rem auto 0;}
+  }
+</style>

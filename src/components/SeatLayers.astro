@@ -1,0 +1,30 @@
+---
+const {src,caption} = Astro.props;
+---
+<figure>
+  <svg viewBox="0 0 555 610" role="img" aria-label={caption}>
+    <defs>
+      <image id="seat" href={src} width="555" height="740"/>
+      {[[0,0,555,260],[0,275,555,116],[260,395,220,120],[110,460,145,120]].map(([x,y,width,height],i)=>
+        <clipPath id={'layer'+i}><rect {x} {y} {width} {height}/></clipPath>)}
+    </defs>
+    <path d="M350 220V555" stroke="currentColor" opacity=".44" stroke-dasharray="3 7"/>
+    {[3,2,1,0].map(i=><g class={'layer'+i}><use href="#seat" clip-path={'url(#layer'+i+')'}/></g>)}
+    <g class="keys" fill="currentColor" font-family="monospace" font-size="17">
+      <text x="380" y="130">01 / FOAM</text>
+      <text x="48" y="351">02 / PLATE</text>
+      <text x="120" y="450">03 / FIXINGS</text>
+      <text x="246" y="542">04 / FOOT</text>
+    </g>
+  </svg>
+  <figcaption>{caption}</figcaption>
+</figure>
+<style>
+figure {margin:0;color:var(--accent);--closed:calc(1 - var(--phase,1));}
+svg {width:100%;max-height:66svh;background:radial-gradient(ellipse,#25494b,transparent 72%);}
+.layer0 {translate:0 calc(124px * var(--closed));}
+.layer2 {translate:0 calc(-37px * var(--closed));}
+.layer3 {translate:calc(170px * var(--closed)) calc(-74px * var(--closed));}
+.keys {opacity:var(--phase,1);}
+figcaption {color:var(--color-muted);font-size:.9rem;}
+</style>

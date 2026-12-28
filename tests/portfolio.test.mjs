@@ -7,15 +7,15 @@ const home = fs.readFileSync('dist/index.html', 'utf8');
 const cards = [...home.matchAll(/<article\b[^>]*class="project-card"[^>]*data-categories="([^"]+)"/g)].map(m => m[1].split(' '));
 
 test('public categories preserve the supplied membership contract', () => {
-  assert.equal(cards.length, 7);
-  for (const [id, expected] of Object.entries({ 'interaction-design':5, 'ux-ui':2, 'ux-research':1, 'industrial-design':4, dfm:2, 'project-management':2 })) {
+  assert.equal(cards.length, 11);
+  for (const [id, expected] of Object.entries({ 'interaction-design':7, 'ux-ui':2, 'ux-research':1, 'industrial-design':8, dfm:2, 'project-management':2 })) {
     assert.equal(cards.filter(ids => ids.includes(id)).length, expected, id);
   }
   const menu = home.match(/<nav class="category-filters"[\s\S]*?<\/nav>/)[0];
   assert.deepEqual([...menu.matchAll(/data-filter="([^"]*)"/g)].map(m => m[1]),
     ['', 'awarded', 'industrial-design', 'interaction-design', 'ux-research', 'ux-ui', 'dfm', 'project-management']);
   const recognition = [...home.matchAll(/data-project-card data-categories="[^"]+" data-recognised="(true|false)"/g)].map(match => match[1]);
-  assert.deepEqual(recognition, ['true', 'true', 'false', 'false', 'false', 'false', 'false']);
+  assert.deepEqual(recognition, ['true', 'true', ...Array(9).fill('false')]);
   assert.match(home, /data-filter-empty hidden/);
 });
 
@@ -54,7 +54,7 @@ test('each statement keyword links to its category and has a matching landing la
 
 test('case-study hero is a non-clickable full-width image with a valid focal position',()=>{
  const routes=fs.readdirSync('dist/projects');
- assert.equal(routes.length,7);
+ assert.equal(routes.length,11);
  for(const route of routes){
   const html=fs.readFileSync(`dist/projects/${route}/index.html`,'utf8');
   const hero=html.match(/<div class="case-hero">([\s\S]*?)<header class="case-title"/)[1];

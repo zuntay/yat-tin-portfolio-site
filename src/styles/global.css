@@ -734,8 +734,105 @@ body[data-project="true"] { --header-height: 96px; }
 .bento-print { position:relative; aspect-ratio:1.32; overflow:hidden; }
 .case-print .bento-print img { position:absolute; width:207%; max-width:none; top:-58%; left:-14%; }
 @media(min-width:801px) and (max-height:930px) {
-  body:has(.bento-story) .flower-widget { width:min(7vw,84px); left:0; }
+  body:has(.bento-story, .concept-story) .flower-widget { width:min(7vw,84px); left:0; }
 }
 @media (max-width:800px) {
-  body:has(.bento-story) .flower-widget { width:34px; left:0; }
+  body:has(.bento-story, .concept-story) .flower-widget { width:34px; left:0; }
 }
+
+.case-study[data-concept] .case-hero-frame { height:min(85svh,56.25vw); }
+.case-study[data-concept] .case-hero img { min-width:0; }
+@media(max-width:650px) {
+  .case-study[data-concept] .case-hero-frame { height:76vw; }
+  .case-study[data-concept="streamline-series"] .case-hero-frame { height:95vw; }
+  .case-study[data-concept] .case-intro-facts { grid-template-columns:1fr 1fr; }
+}
+
+.case-study[data-concept="streamline-series"] .case-hero img { object-position: center 15% !important; }
+
+/* The four concept studies share navigation, with their own print palettes. */
+body:has([data-concept]) {
+  --color-paper:#0b111b; --color-ink:#f3f6fb; --color-muted:#b1bdd0;
+  --color-line:#354150; --color-wash:#192431; --color-focus:#ffbc70;
+  color-scheme:dark;
+}
+body:has([data-concept]) .flower-widget { display:none; }
+body:has([data-concept]) ::selection { background:#375780; }
+body:has([data-concept]) .skip-link { color:#162331; }
+[data-concept] { --accent:#8ee7ff; --headline:"Space Grotesk",sans-serif; }
+[data-concept="rthyme"] { --accent:#a4e2c9; --headline:"Newsreader",serif; }
+[data-concept="seet-glasses"] { --accent:#d0f851; --headline:"Manrope",sans-serif; }
+body:has([data-concept="seet-glasses"]) { --color-paper:#100f1b; }
+body:has([data-concept="rthyme"]) { --color-paper:#0c191c; }
+[data-concept="mo-drill"] { --accent:#ff8754; --headline:"Inter",sans-serif; }
+[data-concept] .case-title { padding-block:clamp(2rem,5vw,5rem); padding-left:0; }
+[data-concept] .case-title h1 { font:600 clamp(2rem,7.6vw,8rem)/1 var(--headline); letter-spacing:-.06em; }
+[data-concept] .case-subtitle { font-family:var(--font-body); margin-top:1rem; }
+[data-concept] .case-sidebar nav { border-color:var(--color-line); }
+[data-concept] .case-sidebar nav a { color:var(--color-muted); }
+[data-concept] .case-sidebar nav a:is(.is-current,:hover) { color:var(--accent); }
+[data-concept] .case-sidebar nav a.is-current:before { background:var(--accent); }
+[data-concept="mo-drill"] :is(.case-title h1,.concept-story h2) { font-style:italic; font-weight:850; text-transform:uppercase; }
+[data-concept="mo-drill"] .case-hero-frame {
+  background:linear-gradient(110deg,#071525d9,#0722359e 60%,#081420e8),url(/media/mo-drill/kart.webp) center/cover;
+  position:relative; isolation:isolate;
+}
+[data-concept="mo-drill"] .case-hero-frame::before {
+  content:"";position:absolute; inset:0; z-index:-1;
+  background:linear-gradient(112deg,transparent 21%,#ff6928 21% 21.5%,transparent 21.5% 22.5%,#71e7da45 22.5% 40%,transparent 40%);
+}
+[data-concept="mo-drill"] .case-hero-frame img {
+  object-fit:contain; width:83%; height:80%; position:absolute; filter:drop-shadow(0 18px 25px #061321aa);
+}
+@media(min-width:801px) {
+  [data-concept] .case-title { padding-left:calc(var(--sidebar-width) + 44px); }
+}
+body:has([data-concept]) .site-header nav a { color:white; }
+body:has([data-concept]) .site-header nav a::before { background:#0d182bc4; }
+body:has([data-concept]) .brand-wordmark { color:#ffffffed; text-shadow:0 1px 6px #04132991; filter:none; }
+
+/* Concept photography, drawings and cut-outs use different lighting. */
+[data-concept] .case-hero img,
+.home-gallery :is(#project-rthyme,#project-seet-glasses,#project-streamline-series,#project-mo-drill) .project-cover img {
+  filter:contrast(1.07) saturate(1.1);
+}
+[data-concept="mo-drill"] .case-hero img {filter:drop-shadow(0 20px 24px #05101ed9) saturate(1.22) brightness(1.1);}
+[data-concept] .concept-story .art img { filter:contrast(1.07) saturate(1.09); }
+[data-concept] .concept-story .art:has(img:is([src$="/review.webp"],[src$="/sample.webp"],[src$="/model.webp"],[src$="/park.webp"],[src$="/sketches.webp"])) img {
+  object-fit:cover; height:100%;
+}
+[data-concept] .concept-story :is(.sequence,.split) .art img:not([src$="/carry.webp"]) {
+  filter:contrast(1.09) saturate(.9) brightness(1.06);
+}
+[data-concept] .concept-story .art:has(img:is([src$="/filter.webp"],[src$="/parts.webp"],[src$="/horn.webp"],[src$="/finishes.webp"])) {
+  background:radial-gradient(ellipse at 50% 70%,#435566,#152333 66%,transparent);
+  padding:4%;
+}
+[data-concept] .concept-story .art img:is([src$="/filter.webp"],[src$="/horn.webp"],[src$="/finishes.webp"],[src$="/carry.webp"],[src$="/fold.webp"]) {
+  filter:drop-shadow(0 15px 10px #0207128c) contrast(1.07) saturate(1.12);
+}
+[data-concept="seet-glasses"] .concept-story .art img { filter:saturate(1.2) contrast(1.09); }
+[data-concept] .concept-story .paper, [data-concept] .concept-story .spreads img {filter:contrast(1.04) drop-shadow(0 11px 15px #0004);}
+.case-study[data-concept="rthyme"] .case-hero-frame {height:56.28vw;}
+.case-study[data-concept="rthyme"] .case-hero img {filter:none;object-position:50% 50% !important;}
+@media(max-width:1100px) {
+  .case-study[data-concept="rthyme"] .case-hero-frame {margin-top:4.5rem;}
+}
+@media(max-width:650px) {
+  .case-study[data-concept="rthyme"] .case-hero-frame {height:64vw;}
+}
+
+/* S.E.E.T studies */
+[data-concept="seet-glasses"] .concept-story section {border-top:0;}
+[data-concept="seet-glasses"] .concept-story .pair .art {background:transparent;padding:0;}
+[data-concept="seet-glasses"] .concept-story .swatches .studies {grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 1rem;}
+@container (max-width:560px) { [data-concept="seet-glasses"] .concept-story .swatches .studies {grid-template-columns:1fr;}}
+[data-concept="seet-glasses"] .concept-story .swatches img {filter:none;}
+[data-concept="seet-glasses"] .concept-story .swatches figcaption {color:var(--color-ink);}
+/* Original process drawings and transparent renders sit on the page. */
+[data-concept] .concept-story section .studies .art:is(.ink,.isolated) {background:transparent;box-shadow:none;}
+[data-concept] .concept-story .art.ink img {mix-blend-mode:normal; filter:contrast(1.1);}
+[data-concept] .concept-story .art.ink img[src$="/pour.webp"] {filter:invert(1) contrast(1.15);}
+[data-concept] .concept-story .board figure:first-child .art.ink {background:var(--color-paper);}
+[data-concept] .concept-story .board figure:nth-child(2) .art.isolated {background:none;}
+[data-concept] .concept-story .art.ink img[src$="/drawing.webp"] {filter:brightness(1.65) contrast(1.15);}

@@ -9,3 +9,8 @@ source-material/
 chatgpt handover documents/
 website design/
 .qa/
+
+public/images/optimized/
+src/generated/images.json
+output/
+credos-presentation/
