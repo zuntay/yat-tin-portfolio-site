@@ -1,0 +1,84 @@
+---
+import ProcessStudy from './ProcessStudy.astro';
+interface Props {
+  images: {src:string; caption:string; width:number; height:number}[];
+}
+const {images} = Astro.props;
+const trials = [
+  {name:'One person', drawing:images[0], photo:images[1], note:'The deep, flat part leaves room for folded legs. A gentle rise supports someone leaning back.'},
+  {name:'Three friends', drawing:images[2], photo:images[3], note:'Joining the seats around a corner lets friends face each other with space for their knees.'},
+];
+---
+<div class="seat-trials">
+  <div class="controls" role="group" aria-label="Compare seating trials">
+    {trials.map(({name},i) => <button aria-pressed={i===0}>{name}</button>)}
+    <span data-count>01 / 02</span>
+    <button type="button" data-playback>Pause</button>
+    <span data-progress aria-hidden="true"></span>
+  </div>
+  <div class="stage">
+    {trials.map(({drawing,photo,note},i) => (
+      <figure aria-hidden={i!==0}>
+        <div class="drawing">
+          {i ? <ProcessStudy {...drawing}/> : <img src={drawing.src} alt={drawing.caption} loading="lazy"/>}
+        </div>
+        <figcaption>{note}</figcaption>
+        <img class="photo" src={photo.src} alt={photo.caption} loading="lazy"/>
+      </figure>
+    ))}
+  </div>
+</div>
+<script>
+  import { studyPlayback } from '../scripts/study-playback';
+  const trials = document.querySelector<HTMLElement>('.seat-trials');
+  if (trials) {
+    const figures = trials.querySelectorAll('figure');
+    studyPlayback(trials, 4000, index => {
+      figures.forEach((figure,i) => figure.setAttribute('aria-hidden',String(i!==index)));
+    });
+    const stage = trials.querySelector<HTMLElement>('.stage')!;
+    let start: Touch | undefined;
+    stage.ontouchstart = e => { start = e.touches.length === 1 ? e.touches[0] : undefined; };
+    stage.ontouchend = e => {
+      if (!start) return;
+      const end = e.changedTouches[0];
+      const dx = Math.abs(end.clientX-start.clientX);
+      if (dx > 40 && dx > Math.abs(end.clientY-start.clientY)*1.5) {
+        trials.querySelector<HTMLButtonElement>('button[aria-pressed=false]')?.click();
+      }
+    };
+  }
+</script>
+<style>
+  .seat-trials {grid-column:1/-1;margin-top:1.1rem;}
+  [data-count] {margin-left:auto;font:500 .85rem var(--font-mono);color:var(--accent);}
+  [data-progress] {position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0);}
+  .controls {position:relative;display:flex;align-items:center;gap:min(4cqi,1.5rem);border-bottom:1px solid var(--color-line);margin-bottom:1.25rem;}
+  button {background:none;color:var(--color-muted);font:600 .94rem var(--font-body);border:0;border-bottom:2px solid transparent;padding:.8rem 0;cursor:pointer;}
+  button[aria-pressed=true] {color:var(--accent);}
+  [data-playback] {font-weight:400;font-size:.85rem;}
+  @container(max-width:390px) {
+    .controls {gap:2.5cqi;}
+    button,[data-playback],[data-count] {font-size:clamp(.7rem,3.9cqi,.9rem);}
+  }
+  .stage {display:grid;overflow:clip;}
+  figure {grid-area:1/1;margin:0;display:grid;grid-template-columns:42% 54%;column-gap:4%;grid-template-rows:1fr auto 1fr;align-items:center;}
+  figure[aria-hidden=true] {opacity:0;pointer-events:none;}
+  .drawing {grid-row:2;}
+  img {width:100%;display:block;}
+  figcaption {grid-row:3;align-self:start;color:var(--color-muted);font-size:1rem;line-height:1.5;margin-top:1rem;}
+  .photo {grid-column:2;grid-row:1/4;aspect-ratio:1.22;object-fit:cover;object-position:center 45%;}
+  @media(prefers-reduced-motion:no-preference) {
+    figure {transition:opacity .42s,transform .5s;}
+    figure[aria-hidden=true] {transform:translateX(5%);}
+    figure:first-child[aria-hidden=true] {transform:translateX(-5%);}
+    .drawing {transition:transform .6s;}
+    figure[aria-hidden=true] .drawing {transform:translateY(12px);}
+  }
+  @container(max-width:680px) {
+    figure {display:flex;flex-direction:column;}
+    .photo {order:-1;}
+    .drawing {width:85%;aspect-ratio:1.85;display:grid;align-items:center;margin-top:.75rem;}
+    figcaption {margin-top:.3rem;}
+  }
+</style>

@@ -1,52 +1,160 @@
-<div class="display" role="img" aria-label="The cup fills in five steps as brewing progresses. The screen shows programme two, four cups and the time.">
-  <div class="glass">
-    <div class="lcd">
-      <div class="settings"><span>P1　<strong>P2</strong>　P3　P4</span><span>Auto on</span><strong>Bold</strong><span>×1　×2　×3　<strong>×4</strong></span></div>
-      <svg viewBox="0 0 200 180" fill="none" aria-hidden="true">
-        <path fill="white" d="M100 6Q74 41 100 41Q126 41 100 6"/>
-        <path d="M46 61Q48 120 74 148H145Q166 119 168 61M46 78H23Q10 78 19 103Q24 115 56 116M25 167Q27 155 45 155H167Q183 155 185 167Z" stroke="white" stroke-width="6"/>
-        {['M76 142L68 128H151L144 142Z','M67 125L62 111H157L152 125Z','M61 108L57 94H161L157 108Z','M56 91L54 77H163L161 91Z','M54 74L53 60H164L163 74Z'].map((d,i)=><path class="level" style={`--i:${i}`} d={d} fill="white"/>)}
-        <path d="M38 163H138" stroke="#ffc552" stroke-width="6" stroke-dasharray="18 2"/>
-      </svg>
-      <div class="readout"><span>02:20 <small>AM</small></span><span class="done">Enjoy!</span><span><output>100</output><small> %</small></span></div>
-    </div>
+---
+interface Props { src: string; caption: string }
+const { src, caption } = Astro.props;
+const overhead = '/media/streamline-series/overhead.webp';
+// Seven-segment LCD masks in clockwise order, then the middle bar.
+const digits: Record<string,string> = {0:'abcdef',1:'bc',2:'abdeg',5:'acdfg',7:'abc'};
+const segments = [
+  'M1 0H16L13 3H4Z','M17 1V13L14 11V4Z','M17 14V26L14 23V16Z',
+  'M1 27L4 24H13L16 27Z','M0 14L3 16V23L0 26Z','M0 1L3 4V11L0 13Z','M1 13.5L4 12H13L16 13.5L13 15H4Z',
+];
+---
+<div class="brew-study">
+  <div class="detail">
+    <!-- Coordinates follow the 720 × 420 overhead panel, including the curved key bank. -->
+    <svg viewBox="35 16 647 366" role="img" aria-label="Programme two, bold, four cups, 02:20 AM">
+      <defs>
+        <linearGradient id="face" x2="0" y2="1">
+          <stop stop-color="#202126"/><stop offset=".58" stop-color="#333438"/><stop offset="1" stop-color="#101114"/>
+        </linearGradient>
+        <linearGradient id="steel" x2="1" y2=".24">
+          <stop stop-color="#67686a"/><stop offset=".24" stop-color="#949598"/><stop offset=".62" stop-color="#57595d"/><stop offset="1" stop-color="#78797d"/>
+        </linearGradient>
+        <linearGradient id="screen" x2="0" y2="1">
+          <stop stop-color="#0d0e11"/><stop offset=".62" stop-color="#232428"/><stop offset="1" stop-color="#101115"/>
+        </linearGradient>
+        <path id="fascia" d="M38 315Q49 77 176 34C228 16 483 16 540 34Q663 74 679 315V333Q679 361 647 365Q358 391 70 365Q38 361 38 333Z"/>
+        <clipPath id="outline"><use href="#fascia"/></clipPath>
+        <g id="cup">
+          <path d="M316 190Q318 231 330 259Q357 258 384 259Q396 229 397 190M317 205Q316 202 311 203H297Q290 204 298 225Q300 230 306 230Q319 229 322 234" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          <path d="M292 278Q297 277 300 268Q302 263 357 263Q411 263 414 268Q417 276 423 278Z" stroke="currentColor" fill="none"/>
+        </g>
+      </defs>
+      <use href="#fascia" fill="url(#face)" stroke="url(#steel)" stroke-width="2"/>
+      <g clip-path="url(#outline)">
+        <rect x="38" y="314" width="642" height="68" fill="url(#steel)"/>
+        <path d="M38 315H679" stroke="#ddd" stroke-opacity=".6"/>
+        {['Clean','Prog.','Auto On','Auto Off','Brew/ Pause','Temp.','Bold','Tone'].map((label,i) => (
+          <g transform={`translate(${79+i*79.6} ${339 + (i>1 && i<5 ? 4 : 0)})`}>
+            {i>0 && <path d="M-40 -29V38" stroke="#222" stroke-opacity=".65"/>}
+            {label.split(' ').map((word,j) => <text y={label.includes(' ') ? j*17-2 : 5} text-anchor="middle" font-size="15.5">{word}</text>)}
+          </g>
+        ))}
+        <rect x="135" y="86" width="442" height="197" rx="11" fill="url(#screen)" stroke="#ffffff0c"/>
+        <path d="M114 0H437L575 311H38Z" fill="#fff" opacity=".026"/>
+      </g>
+      <g fill="#737479" font-size="10">
+        {['P1','P2','P3','P4'].map((name,i)=><text x={143+i*21} y="102" fill={i===1?'white':'#74767a'} font-size="8">{name}</text>)}
+        <text x="151" y="128">Sterilization</text><text x="180" y="141">Done</text>
+        <rect x="149" y="150" width="59" height="22" opacity=".35"/>
+        <text x="162" y="165">Paused</text>
+        <text x="151" y="188">Auto on</text><text x="151" y="200">Auto off</text>
+        <text x="464" y="102">programing . . . .</text>
+        <text x="544" y="135" fill="white">AM</text><text x="544" y="151">PM</text>
+      </g>
+      <path d="M150 109H158M302 109H307L311 115Q357 122 402 115L405 109H414M526 109H562" stroke="#ddd" stroke-width="1.5" fill="none"/>
+      <path d="M357 126Q330 163 357 163Q383 163 357 126" fill="#424348"/>
+      <text x="195" y="233" font-size="11">Bold</text>
+      <path d="M140 237H232Q245 237 245 251V264Q245 277 232 277H141M570 239H472Q459 239 459 252V263Q459 276 472 276H569" fill="none" stroke="#ccc"/>
+      {[0,1,2,3].map(i => <g transform={`translate(${150+i*23} 251)`} opacity={i===3?1:.16}>
+        <text font-size="8">×{i+1}</text>
+        <use href="#cup" transform="translate(53 -25) scale(-.13 .17)" stroke="white" stroke-width="4"/>
+        <ellipse cx="5" cy="10" rx="5" ry="2"/>
+      </g>)}
+      <use href="#cup"/>
+      <g class="levels">
+        <path d="M320 196Q357 195 393 196L392 209H321Z"/>
+        <path d="M321 210H392L389 225H324Z"/>
+        <path d="M324 226H389L384 240H329Z"/>
+        <path d="M329 241H384L377 257H336Z"/>
+      </g>
+      {['#fc9837','#ffb037','#ffcf33','#ffda3c','#38383a'].map((color,i)=><rect x={307+i*18} y="274" width="17" height="4" fill={color}/>)}
+      <text class="ready" x="466" y="234" font-size="16">Enjoy !</text>
+      <text x="542" y="255" font-size="17">%</text>
+      {[244,272].map(y=><rect x="587" y={y} width="22" height="11" rx="5" fill="url(#face)" stroke="#18191b"/>)}
+      {['02:20','0','25','50','70','100'].map(value => (
+        <g data-value={value.includes(':') ? undefined : value} transform={value.includes(':')?'translate(425 122) scale(1.27 1.33)':'translate(474 243)'}>
+          {value.padStart(3).split('').map((digit,i) => (
+            <g transform={`translate(${i*21-(i>2?14:0)} 0)`}>
+              {digit===':' ? <path d="M0 7H3V10H0ZM0 17H3V20H0Z"/> :
+                segments.map((d,j) => <path d={d} fill={digits[digit]?.includes('abcdefg'[j]) ? '#eee' : '#323232'}/>)}
+            </g>
+          ))}
+        </g>
+      ))}
+    </svg>
   </div>
-  <div class="keys">{['Clean','Prog.','Auto on','Auto off','Brew / Pause','Temp.','Bold','Tone'].map(key=><span>{key}</span>)}</div>
+  <div class="states" role="group" aria-label="Brewing animation">
+    <button class="play">Pause</button>
+    <button aria-pressed="true">70%</button>
+    <button aria-pressed="false">100%</button>
+  </div>
+  <div class="angles">
+    <svg viewBox="224 140 365 290" role="img" aria-label="Overhead view of the controls and reservoir">
+      <clipPath id="coffee-top">
+        <path d="M258 388Q228 351 239 282C253 116 421 113 450 278L456 279Q466 243 499 237L504 210H523L524 237Q584 251 576 311Q604 409 510 417H268Q258 417 258 388"/>
+      </clipPath>
+      <image href={overhead} width="780" height="597" clip-path="url(#coffee-top)"/>
+    </svg>
+    <img src={src} alt={caption} width="1600" height="1225" loading="lazy"/>
+  </div>
 </div>
 <script>
-  const brewScreen = document.querySelector<HTMLElement>('.display .lcd');
-  if (brewScreen) {
+  const study = document.querySelector('.brew-study');
+  if (study) {
+    const play = study.querySelector<HTMLButtonElement>('.play')!;
+    const buttons = study.querySelectorAll<HTMLButtonElement>('[aria-pressed]');
+    const panel = study.querySelector('.detail svg')!;
+    const levels = panel.querySelectorAll('.levels path');
     const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-    const number = brewScreen.querySelector('output')!;
-    let timer: number | undefined;
+    const steps = [0, 25, 50, 70, 100];
+    let step = motion.matches ? 0 : 3;
+    let paused = !motion.matches;
     let visible = false;
-    function sync() {
-      clearInterval(timer);
-      let step = motion.matches ? 1 : 5;
-      function draw() {
-        brewScreen!.style.setProperty('--step',String(step));
-        number.textContent=String(step*20);
+    let timer: number | undefined;
+
+    function update() {
+      clearTimeout(timer);
+      const percent = steps[step];
+      panel.setAttribute('aria-label', `Programme two, bold, four cups, ${percent}% progress`);
+      levels.forEach((level,i) => level.setAttribute('opacity', i < 4-step ? '.09' : '1'));
+      panel.querySelector('.ready')!.setAttribute('opacity', percent === 100 ? '1' : '.12');
+      panel.querySelectorAll<SVGGElement>('[data-value]').forEach(group => {
+        group.style.display = group.dataset.value === String(percent) ? 'inline' : 'none';
+      });
+      buttons.forEach((button,i) => button.setAttribute('aria-pressed', String(paused && step === i+3)));
+      play.textContent = paused ? 'Play' : 'Pause';
+      if (visible && !paused && !document.hidden) {
+        timer = window.setTimeout(() => {
+          step = (step+1) % steps.length;
+          update();
+        }, percent === 100 ? 2500 : 1500);
       }
-      draw();
-      if (visible && motion.matches) timer=window.setInterval(()=>{step=step%5+1;draw()},1500);
     }
-    motion.addEventListener('change',sync);
-    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()},{threshold:.4}).observe(brewScreen);
+    play.onclick = () => { paused = !paused; update(); };
+    buttons.forEach((button,i) => button.onclick = () => {
+      step = i+3;
+      paused = true;
+      update();
+    });
+    motion.onchange = () => { paused = !motion.matches; update(); };
+    document.addEventListener('visibilitychange', update);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= .3;
+      update();
+    }, {threshold:.3}).observe(panel);
+    update();
   }
 </script>
 <style>
-  .display {container-type:inline-size;margin:auto;width:100%;padding:1.2% 1.2% 0;background:linear-gradient(115deg,#75787c,#fff 30%,#969696 55%,#d8d9da);border-radius:10% 10% 5% 5% / 28% 28% 14% 14%;overflow:hidden;box-shadow:0 18px 38px #0005;}
-  .glass {background:linear-gradient(67deg,#303033,#161617 73%,#323237 73%,#181818);padding:7% 12% 4%;border-radius:9% 9% 0 0 / 31% 31% 0 0;}
-  .lcd {display:grid;grid-template-columns:1fr 1fr 1fr;align-items:stretch;color:#fff;background:linear-gradient(67deg,#101011,#232324 78%,#101011 78%);padding:3%;border-radius:1cqw;--step:5;}
-  svg {width:100%;}
-  .settings,.readout {display:flex;flex-direction:column;justify-content:space-between;font-variant-numeric:tabular-nums;}
-  .settings {color:#adb1b8;font-size:2.25cqw;}
-  strong {color:white;}
-  .readout {font:5.1cqw/1.1 monospace;text-align:right;white-space:nowrap;}
-  small,.done {font:2.2cqw var(--font-body);}
-  .done {margin-top:auto;opacity:clamp(0,var(--step) - 4,1);}
-  .level {opacity:clamp(.08,var(--step) - var(--i),1);transition:opacity .25s;}
-  .keys {display:grid;grid-template-columns:repeat(8,1fr);color:#191d23;}
-  .keys span {display:grid;place-items:center;text-align:center;padding:1.3cqw .9cqw;font:600 2.4cqw/1.15 var(--font-body);border-inline-end:1px solid #5558;background:linear-gradient(#8883,#fff5);}
-  @container(max-width:500px){.glass {padding:7% 3% 4%;}.settings,.keys span,small,.done {font-size:3cqw;}}
+  .angles {display:grid;grid-template-columns:42% 58%;align-items:center;}
+  svg,img {width:100%;height:auto;display:block;}
+  img {mask-image:linear-gradient(black 69%,transparent);margin-top:0;}
+  .states {display:flex;justify-content:center;gap:min(1rem,2cqi);margin-block:1rem;}
+  button {background:none;color:var(--color-muted);font:500 1rem var(--font-body);border:0;border-bottom:2px solid transparent;padding:.7rem min(1rem,3cqi);cursor:pointer;}
+  button[aria-pressed=true] {color:var(--accent);border-color:currentColor;}
+  .detail {max-width:54rem;margin:clamp(1rem,3cqi,2rem) auto 0;}
+  .detail svg {fill:#eee;color:#eee;font-family:Arial,sans-serif;filter:drop-shadow(0 12px 14px #0006);}
+  .detail [data-value]:not([data-value="70"]) {display:none;}
+  @media(prefers-reduced-motion:no-preference){.levels path,.ready {transition:opacity .24s;}}
 </style>

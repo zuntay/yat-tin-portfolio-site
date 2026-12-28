@@ -89,6 +89,12 @@
     "width": 660,
     "height": 431
   },
+  "/images/projects/lineform/hero-notebook.webp": {
+    "src": "/images/optimized/lineform/hero-notebook-1600.webp",
+    "srcset": "/images/optimized/lineform/hero-notebook-800.webp 800w, /images/optimized/lineform/hero-notebook-1600.webp 1600w",
+    "width": 1672,
+    "height": 941
+  },
   "/images/projects/message-bento/01-concept-board.jpg": {
     "src": "/images/optimized/message-bento/01-concept-board-1392.webp",
     "srcset": "/images/optimized/message-bento/01-concept-board-800.webp 800w, /images/optimized/message-bento/01-concept-board-1392.webp 1392w",

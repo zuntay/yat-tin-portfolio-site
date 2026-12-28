@@ -1,0 +1,204 @@
+---
+import PenTable from "./PenTable.astro";
+import { imageAttributes } from '../../scripts/responsive-images.mjs';
+interface Props { board: {url: string; label: string} }
+const { board } = Astro.props;
+const asset = (name: string) => imageAttributes('/images/projects/lineform/' + name + '.png');
+// Drawing boundaries in the original seven-frame strip, excluding arrows and printed labels.
+const gestures = [
+  ['Write', 9, 124], ['Loosen', 152, 231], ['Hang', 253, 338],
+  ['Place', 361, 439], ['Settle', 448, 566], ['Pick up', 580, 669], ['Put away', 716, 780],
+] as const;
+// Positions on the supplied side elevation, in an 800 × 229 coordinate space.
+const spheres = [
+  [192, 170, 6.2], [305, 111, 7.4], [418, 136, 8.6], [518, 111, 7], [611, 172, 9.4],
+];
+---
+<div class="pen-story">
+  <section id="overview">
+    <div class="opening">
+      <div class="intro-copy">
+        <span class="kicker">01 &nbsp; / &nbsp; In the hand</span>
+        <h2>Between two lines</h2>
+        <p>When I loosen my grip to think, a small sphere catches against my finger. The pen stays close to the page.</p>
+      </div>
+      <figure class="desk-rest">
+        <img {...asset('02-desk-rest')} sizes="(max-width:900px) 95vw, 75vw" loading="lazy"
+          alt="LINEFORM resting beside an open sketchbook, with the smallest sphere holding the nib clear of the desk." />
+        <svg viewBox="0 306 1448 724" fill="none" aria-hidden="true">
+          <path pathLength="1" vector-effect="non-scaling-stroke"
+            d="M413 782a52 52 0 1 1 74-74 52 52 0 1 1-74 74L260 918" />
+        </svg>
+      </figure>
+    </div>
+    <ol aria-label="From writing to putting the pen away">
+      {gestures.map(([label, left, right], i) => (
+        <li style={`--delay:${i * 280}ms`}>
+          <div class="gesture" style={`--width:${(right-left)/120}`}>
+            <img {...asset('03-use-sequence')} sizes="(max-width: 650px) 185vw, 80vw" loading="lazy" alt=""
+              style={`width:${80000/(right-left)}%;left:${-100*left/(right-left)}%`} />
+          </div>
+          {label}
+        </li>
+      ))}
+    </ol>
+  </section>
+  <section id="on-the-desk">
+    <span class="kicker">02 &nbsp; / &nbsp; On the desk</span>
+    <h2>Ready to pick up</h2>
+    <p>The same sphere that catches a finger can hold the nib off the desk. Turn the pen slightly and another pair of spheres takes the weight, with the barrel as a third point of contact.</p>
+    <PenTable />
+  </section>
+  <section id="contact-points">
+    <span class="kicker">03 &nbsp; / &nbsp; Sphere placement</span>
+    <h2>Five points along a line</h2>
+    <p>I staggered five spheres around the flat faces of the barrel. The smallest sits near the nib to leave room for the middle finger. The largest sits near the push button, well clear of the writing grip.</p>
+    <div class="sphere-study">
+      <div class="profile">
+        <img {...asset('04-side-reference')} sizes="(max-width: 900px) 95vw, 75vw" loading="lazy" alt="Side drawing of the pen with five staggered spheres, numbered from the tip towards the push button." />
+        {spheres.map(([x,y],i) => <span class:list={['ring', {selected: i===0}]} style={`left:${x/8}%;top:${y/2.29}%`} />)}
+      </div>
+      <div class="sizes" role="group" aria-label="Highlight a sphere in the profile">
+        {spheres.map(([,,d],i) => <button aria-pressed={i===0} aria-label={`Sphere ${i+1}, diameter ${d} millimetres`}>
+          <span class="ball" style={`--d:${d}`}></span>
+          <b>S{i+1}</b> <span>Ø {d.toFixed(1)}</span>
+        </button>)}
+      </div>
+      <div class="meter"><span data-progress></span></div>
+      <div class="notes">
+        <button type="button" data-playback>Pause</button>
+        <small>Early study · mm</small>
+        <a href="/images/projects/lineform/04-side-reference.png" target="_blank" rel="noopener">Side view ↗</a>
+        <a href="/images/projects/lineform/05-front-reference.png" target="_blank" rel="noopener">End view ↗</a>
+      </div>
+    </div>
+    <div class="closing">
+      <h3>How small is too small?</h3>
+      <p>Making the front spheres smaller gave the fingers more room but reduced the tilt on the desk. I’d like to test that trade-off with a physical model. Can I still feel the pen catch as I relax my grip, and is it easy to pick up again?</p>
+      <a href={board.url} target="_blank" rel="noopener">{board.label} · PDF ↗</a>
+    </div>
+  </section>
+</div>
+<script>
+  const photo = document.querySelector<HTMLElement>('.desk-rest');
+  if (photo && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const update = () => {
+      const {bottom, height} = photo.getBoundingClientRect();
+      // Trace the front support as it crosses the centre of the viewport.
+      const progress = (.62 * innerHeight - bottom + .39 * height) / (.32 * innerHeight);
+      photo.style.setProperty('--trace', String(Math.min(1, Math.max(0, progress))));
+    };
+    const watcher = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        update();
+        window.addEventListener('scroll', update, {passive:true});
+        window.addEventListener('resize', update);
+      } else {
+        window.removeEventListener('scroll', update);
+        window.removeEventListener('resize', update);
+      }
+    });
+    watcher.observe(photo);
+  }
+  const strip = document.querySelector('.pen-story ol');
+  if (strip && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      strip.classList.add('playing');
+      observer.disconnect();
+    }, {threshold: .4});
+    observer.observe(strip);
+  }
+  import { studyPlayback } from '../scripts/study-playback';
+  const study = document.querySelector<HTMLElement>('.sphere-study');
+  if (study) {
+    const rings = study.querySelectorAll('.ring');
+    studyPlayback(study, 2400, index => {
+      rings.forEach((ring,i) => ring.classList.toggle('selected', index === i));
+    });
+  }
+</script>
+<style is:global>
+  body:has([data-lineform]) {
+    --color-paper: #faf8f4;
+    --color-ink: #312e2a;
+    --color-muted: #675e55;
+    --color-line: #ded7cd;
+  }
+  [data-lineform] .case-sidebar nav a.is-current { color:#825030; }
+  [data-lineform] .case-sidebar nav a.is-current::before { background:currentColor; }
+  [data-lineform] .case-hero img {
+    object-position: 74% center !important;
+  }
+</style>
+<style>
+  .pen-story { --ink: #825030; }
+  section { padding-block: clamp(2.5rem,5vw,5rem); }
+  #overview { container-type:inline-size; padding-block:clamp(1.25rem,2.2vw,2rem) 0; }
+  .opening { display:grid; grid-template-columns:repeat(10,1fr); align-items:center; }
+  .intro-copy { grid-area:1/1/2/6; z-index:1; padding-right:8%; }
+  #overview h2 { margin:.6rem 0; font-size:clamp(1.75rem,3vw,3.4rem); }
+  .opening .desk-rest { grid-area:1/5/2/11; margin-right:-6%; }
+  .opening .desk-rest img { mask-image:linear-gradient(transparent 29%, #000 46%, #000 76%, transparent 95%),
+      linear-gradient(90deg,transparent 6%,#000 25%,#000 94%,transparent); }
+  .desk-rest { position:relative; aspect-ratio:2; margin:0; overflow:hidden; --trace:0; }
+  /* Match the SVG crop, starting at y=306 on the 1448 × 1086 photograph. */
+  .desk-rest img { mask-composite:intersect; position:absolute; top:calc(-306 / 724 * 100%); width:100%; }
+  .desk-rest svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  .desk-rest path { stroke:var(--ink); stroke-width:1.5; stroke-dasharray:1; stroke-dashoffset:calc(1 - var(--trace)); }
+  #on-the-desk { padding:1rem 0 clamp(2rem,3vw,3rem); }
+  #contact-points { border-top: 1px solid var(--color-line); }
+  .kicker, li, .sizes, .notes { font: 500 .83rem/1.45 var(--font-mono); }
+  .kicker { color:var(--ink); text-transform:uppercase; letter-spacing:.1em; }
+  h2, h3 { font: 380 clamp(2rem,4.2vw,4.6rem)/1.05 'Newsreader', serif; margin: 1.1rem 0; text-wrap: balance; }
+  h2 { max-width: 23ch; }
+  p { max-width: 65ch; font-size: clamp(1rem,1.25vw,1.22rem); }
+  ol { position:relative; z-index:1; list-style:none; display:flex; justify-content:center; padding:0; margin:.75rem 0 0; mix-blend-mode:multiply; }
+  li { flex:0 0 14.28%; min-width:0; margin:0; text-align:center; position:relative; padding-bottom: .75rem; }
+  .gesture { position:relative; overflow:hidden; width:calc(var(--width) * 70%); margin:0 auto .5rem; }
+  .gesture::before { content:''; display:block; padding-top:calc(170% / var(--width)); }
+  .gesture img { filter:contrast(1.05); position:absolute; top:-2%; max-width:none; }
+  li:nth-child(5) .gesture { clip-path: inset(72% 0 0); }
+  li::after { opacity:.36; content:''; position:absolute; inset:auto 0 0; height:1px; background:var(--ink); transform-origin:left; }
+  @media(prefers-reduced-motion:no-preference) {
+    .playing li::after { animation:draw .3s linear var(--delay) backwards; }
+    .playing .gesture { animation:lift .6s ease-out var(--delay) backwards; }
+  }
+  @keyframes draw { from {transform:scaleX(0)} }
+  @keyframes lift { from { opacity:.45; transform:translateY(.5rem); } }
+  .profile { filter:contrast(1.05); position:relative; margin:2rem auto 0; mix-blend-mode:multiply; }
+  .profile img { width:100%; clip-path:inset(0 0 5%); }
+  .ring { position:absolute; width:6.3%; aspect-ratio:1; border:2px solid var(--ink); border-radius:50%; opacity:0; transform:translate(-50%,-50%) scale(1.4); transition:.35s; }
+  .ring.selected { opacity:1; transform:translate(-50%,-50%); }
+  .sizes { align-items:end; display:grid; grid-template-columns:repeat(5,1fr); }
+  button { background:none; cursor:pointer; border:0; border-bottom:1px solid #d3cec6; padding: 0 0 .8rem; }
+  button[aria-pressed=true], button:hover { border-color:var(--ink); color:var(--ink); }
+  button[aria-pressed=true] { box-shadow:0 1px var(--ink); }
+  .ball { display:block; width:calc(var(--d) * clamp(3.5px,.6vw,9px)); aspect-ratio:1; margin:1.2rem auto; border-radius:50%;
+    background:radial-gradient(circle at 35% 25%,white 8%,#e9e7e4 46%,#aca59e 78%,#e4dfda);
+    box-shadow:4px 7px 8px #59483b36; transition:transform .35s; }
+  button[aria-pressed=true] .ball { transform:translateY(-7px); }
+  .meter {height:2px;}
+  .meter span {display:block;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:left;}
+  .notes button {padding:0;font:inherit;color:var(--ink);}
+  .notes { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; margin-top:1.2rem; }
+  small { font:inherit; color:var(--color-muted); margin-right:auto; }
+  h3 { font-size:clamp(1.7rem,3vw,3rem); }
+  .closing { margin-top:clamp(2.5rem,5vw,5rem); }
+  .closing a { display:inline-block; margin-top:1.2rem; color:var(--ink); }
+  @media(max-width:650px) {
+    .sizes span:last-child, small { display:block; }
+    .notes small {margin-right:0;}
+    .notes button {margin-right:auto;min-height:40px;}
+    .notes {display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;margin-top:.5rem;}
+    .ring { border-width:1px; }
+  }
+  @container (max-width:520px) {
+    .opening { display:block; }
+    .intro-copy { position:relative; padding:0; }
+    .opening .desk-rest { margin:-6% -5% -5%; }
+    ol { flex-wrap:wrap; }
+    li { flex-basis:25%; font-size:.72rem; padding-bottom:.3rem; }
+    .gesture { width:calc(var(--width) * 60%); margin-bottom:.15rem; }
+  }
+</style>

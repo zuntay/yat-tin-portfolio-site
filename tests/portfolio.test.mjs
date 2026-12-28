@@ -8,7 +8,7 @@ const cards = [...home.matchAll(/<article\b[^>]*class="project-card"[^>]*data-ca
 
 test('public categories preserve the supplied membership contract', () => {
   assert.equal(cards.length, 11);
-  for (const [id, expected] of Object.entries({ 'interaction-design':7, 'ux-ui':2, 'ux-research':1, 'industrial-design':8, dfm:2, 'project-management':2 })) {
+  for (const [id, expected] of Object.entries({ 'interaction-design':7, 'ux-ui':3, 'ux-research':1, 'industrial-design':8, dfm:2, 'project-management':2 })) {
     assert.equal(cards.filter(ids => ids.includes(id)).length, expected, id);
   }
   const menu = home.match(/<nav class="category-filters"[\s\S]*?<\/nav>/)[0];

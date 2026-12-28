@@ -1,11 +1,11 @@
 ---
 title: "Stream Line Series"
-subtitle: "A coffee maker with a lift-off tank and a filter that comes to you."
+subtitle: "A coffee maker with a lift-off tank, a swing-out filter and a display that shows each stage of brewing."
 summary: "A redesign study of the Cuisinart DCC-3400, from teardown to a physical appearance model."
-outcomeBrief: "A coffee maker with a lift-off tank and a filter that comes to you."
+outcomeBrief: "A coffee maker with a lift-off tank, a swing-out filter and a display that shows each stage of brewing."
 order: 9
 primaryCategory: "industrial-design"
-secondaryCategories: ["interaction-design"]
+secondaryCategories: ["ux-ui", "interaction-design"]
 context: "Coffee maker redesign"
 stage: "Concept design"
 cover: "/media/streamline-series/hero.webp"
@@ -16,8 +16,8 @@ thumbnailPosition: "center"
 coverNote: "Concept render"
 studies:
   - label: "Project brief"
-    title: "What happens before the first cup?"
-    text: "Our brief was to rethink the Cuisinart DCC-3400 for family kitchens. We used the sample ourselves, then took it apart. Filling the tank meant pouring water into the machine. Removing the filter meant reaching inside it. Could we bring both parts within easy reach?"
+    title: "From filling to brewing"
+    text: "We took apart a Cuisinart DCC-3400 to see how we could make the tank and filter easier to reach. Once brewing starts, the display answers the next question."
     layout: pair
     images:
       - src: /media/streamline-series/sample.webp
@@ -28,6 +28,15 @@ studies:
         width: 2800
         height: 1235
         caption: "The heating assembly and electronics removed from the housing."
+  - label: "Interface design"
+    title: "How much longer until coffee?"
+    text: "A cup fills on the VA LCD as the coffee brews. The percentage beside it gives a precise reading."
+    layout: wide
+    images:
+      - src: /media/streamline-series/panel.webp
+        width: 1600
+        height: 1225
+        caption: "The angled panel faces the person standing at the counter."
   - label: "Design process"
     title: "Two ideas shaped the layout"
     text: "We brought sketches and alternative layouts to the client. The discussion narrowed the brief to a separate water tank and a filter that opens out. Those two movements determined where we needed clearance around the body."
@@ -67,15 +76,6 @@ studies:
         width: 650
         height: 844
         caption: "Gesture study of a tilted coffee pot."
-  - label: "Interface design"
-    title: "How much longer until coffee?"
-    text: "We used a cup on the high-contrast VA LCD to show brewing progress at a glance. Each segment fills as the coffee brews. A percentage gives a more precise reading, and “Enjoy!” appears when the pot is ready."
-    layout: wide
-    images:
-      - src: /media/streamline-series/panel.webp
-        width: 1600
-        height: 1225
-        caption: "The angled panel faces the person standing at the counter."
   - label: "Model making"
     title: "Carving the profile in foam"
     text: "We shaped the shell in foam, cut the carafe opening and applied a finish. The appearance model let us judge how the curve caught light and how much of the pot remained visible."

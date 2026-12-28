@@ -106,7 +106,6 @@ const tasks = [
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const fill = diagram.querySelector<HTMLElement>('.fill')!;
     const track = diagram.querySelector<HTMLElement>('.track')!;
-    let previousOffset: number | undefined;
     let frame = 0;
     let start = 0;
     let previous = -1;
@@ -163,10 +162,6 @@ const tasks = [
 
     function sync() {
       const bounds = track.getBoundingClientRect();
-      const offset = (bounds.top + bounds.bottom - innerHeight) / 2;
-      // Allow for scroll increments that carry the rail past the midpoint.
-      const crossed = previousOffset !== undefined && previousOffset * offset < 0;
-      previousOffset = offset;
       const inView = bounds.bottom > 0 && bounds.top < innerHeight;
       if (!inView || document.hidden || reduced.matches) {
         if (frame) {
@@ -176,16 +171,14 @@ const tasks = [
         }
         return;
       }
-      // Start once the rail is 40% into the viewport from either edge.
-      const inStartBand = Math.abs(offset) <= innerHeight * .1 + .5;
-      if (frame || (!crossed && !inStartBand)) return;
+      // Start as the time rail enters view so the first setup is visible.
+      if (frame) return;
       start = performance.now();
       frame = requestAnimationFrame(advance);
     }
 
     function configure() {
       diagram!.classList.toggle('animated', !reduced.matches);
-      previousOffset = undefined;
       sync();
     }
 

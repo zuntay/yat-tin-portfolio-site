@@ -10,6 +10,7 @@ const cutout = /\/(layout|foam|shell|prototype|sketches|model|structure|sound)\.
 const drawing = /\/(pour|plan|temple|line|postures|hip-studies)\.webp$/;
 const isolated = /\/(ruby|carry|horn|filter|finishes|streamline-series\/parts)\.webp$/;
 const processPhoto = /\/(review|paint|sample|trial|seat|site|samples|profile)\.webp$/;
+import SeatTrials from './SeatTrials.astro';
 import SeatLayers from './SeatLayers.astro';
 import LensPoster from './LensPoster.astro';
 interface Props {
@@ -20,6 +21,8 @@ const { studies } = Astro.props;
 <div class="concept-story">
   {studies.map(({label,title,text,images,layout},index) => (
     <section id={index ? 'study-'+index : 'overview'} class:list={[layout,{
+      "seat-brief":images[0].src.endsWith("/rthyme/site.webp"),
+      "brew-brief":images[0].src.endsWith("/streamline-series/sample.webp"),
       "form-note":images[0].src.endsWith('/streamline-series/pour.webp'),
       "pit-wipe":images[0].src.endsWith('/mo-drill/track.webp'),
       feature:layout==="pair" && images.length===3,
@@ -34,21 +37,12 @@ const { studies } = Astro.props;
         <p>{text}</p>
       </header>
       <div class="studies" style={`--count:${images.length}`}>
-        {images.map(({src,width,height,caption}) => src.endsWith("/mo-drill/front-grip.webp") ? <GripStudy {src} {caption}/> : src.endsWith("/mo-drill/side-elevation.webp") ? <DrillDetails {src} {caption} {width} {height}/> : src.endsWith("/base.webp") ? <SeatLayers {src} {caption}/> : src.endsWith("/seet-glasses/hero.webp") ? <LensPoster {src} {caption} {width} {height}/> : (
+        {images[0].src.endsWith('/rthyme/postures.webp') ? <SeatTrials {images}/> : images.map(({src,width,height,caption}) => src.endsWith("/mo-drill/front-grip.webp") ? <GripStudy {src} {caption}/> : src.endsWith("/mo-drill/side-elevation.webp") ? <DrillDetails {src} {caption} {width} {height}/> : src.endsWith("/base.webp") ? <SeatLayers {src} {caption}/> : src.endsWith("/seet-glasses/hero.webp") ? <LensPoster {src} {caption} {width} {height}/> : (
           <figure class:list={{editorial:src.endsWith('/seet-glasses/editorial.webp')}}>
             {src.endsWith('/tank.webp') ? <ReservoirStudy {src} {caption}/> :
             src.endsWith('/streamline-series/panel.webp') ? (
               <div class="brew-interface">
-                <div class="views">
-                  <svg viewBox="224 140 365 290" role="img" aria-label="Overhead view of the controls and reservoir">
-                    <clipPath id="coffee-top">
-                      <path d="M258 388Q228 351 239 282C253 116 421 113 450 278L456 279Q466 243 499 237L504 210H523L524 237Q584 251 576 311Q604 409 510 417H268Q258 417 258 388"/>
-                    </clipPath>
-                    <image href="/media/streamline-series/overhead.webp" width="780" height="597" clip-path="url(#coffee-top)"/>
-                  </svg>
-                  <img {src} {width} {height} alt={caption} loading="lazy"/>
-                </div>
-                <BrewDisplay/>
+                <BrewDisplay {src} {caption}/>
                 <div class="console">
                   <h3>Eight buttons below the display</h3>
                   <p>We placed Brew / Pause near the centre. The buttons to its left handle cleaning and scheduling. On the right, the user can adjust the warming plate temperature, coffee strength and sound.</p>
@@ -99,8 +93,18 @@ const { studies } = Astro.props;
   .pair img { height:100%; min-height:0; }
   .pair .art,.board .art { background:white; }
   .pair .art.blueprint { background:#302d41; padding:6%; }
-  img[src$="/site.webp"] { aspect-ratio:1.15; object-fit:cover; object-position:50% 14%; }
-  img[src$="/trial.webp"] { object-position:50% 62%; }
+  .seat-brief {grid-template-columns:1.5fr 1fr; padding-bottom:2cqi;}
+  .seat-brief header,.seat-brief + section header {margin:0;}
+  .seat-brief figcaption {display:none;}
+  .seat-brief + section h2 {margin-block:.45rem;}
+  .seat-brief h2 {font-size:clamp(1.6rem,3.8cqi,3rem);}
+  .seat-brief img {aspect-ratio:1.9;object-fit:cover;object-position:50% 26%;}
+  .seat-brief + section {padding-top:3cqi;}
+  @container(max-width:680px){
+    .seat-brief {padding-bottom:1rem;}
+    .seat-brief img {aspect-ratio:2.5;margin-top:.7rem;}
+    .seat-brief + section {padding-top:1.3rem;}
+  }
   .pair img[src$="/pour.webp"] { height:72%; }
   .sequence img { aspect-ratio:4/5; object-fit:cover; }
   .lineup .art { padding:10%; }
@@ -216,11 +220,6 @@ const { studies } = Astro.props;
   .pair .cutout {aspect-ratio:1.35;}
   .sequence .cutout {aspect-ratio:4/5;}
 
-  .sequence:has(img[src$="/trial.webp"]) .studies {grid-template-columns:repeat(2,minmax(0,1fr));}
-  .sequence:has(img[src$="/trial.webp"]) figure:first-child {grid-column:1/-1;}
-  .sequence:has(img[src$="/trial.webp"]) .cutout {aspect-ratio:2.34;}
-  .sequence:has(img[src$="/trial.webp"]) .studies img {aspect-ratio:1.2;object-position:center;}
-  .sequence:has(img[src$="/trial.webp"]) figure:last-child {grid-column:auto;}
   .study-motion {--lift:calc(1 - var(--reveal,1));}
   .cutout,.isolated {translate:0 calc(2rem * var(--lift));scale:calc(1 - .13 * var(--lift));opacity:calc(1 - .45 * var(--lift));}
   .study-motion.ink {clip-path:inset(0 calc(94% * var(--lift)) 0 0);}
@@ -243,12 +242,8 @@ const { studies } = Astro.props;
   .console {display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:4cqi;margin-top:4cqi;}
   .console h3 {font-size:clamp(1.35rem,3cqi,2rem);line-height:1.15;margin:0 0 1rem;}
   .console p+p {margin-top:.8rem;}
-  .views {display:grid;grid-template-columns:42% 58%;align-items:center;margin-bottom:3cqi;}
-  .views svg {width:100%;}
-  .views img {mask-image:linear-gradient(black 69%,transparent);margin-top:-10%;}
-
   .feature figure:has(svg),.feature figure:has(img[src$="/filter.webp"]) {align-self:end;}
-  @container(max-width:680px){.console{grid-template-columns:1fr;}.views{grid-template-columns:1fr;justify-items:center;}.views svg {width:80%;}}
+  @container(max-width:680px){.console{grid-template-columns:1fr;}}
   @container(max-width:500px){.brew-interface {margin-inline:-5cqi;}.console {padding-inline:5cqi;}}
 
   .form-note {grid-template-columns:minmax(0,1fr) clamp(4rem,14cqi,8rem);padding-block:1.25rem;gap:3cqi;}
@@ -278,5 +273,17 @@ const { studies } = Astro.props;
       clip-path:polygon(calc(var(--edge) + 17%) 0,100% 0,100% 100%,var(--edge) 100%);
     }
     .pit-wipe .studies::after {content:"";display:block;height:var(--travel);}
+  }
+  .brew-brief {display:grid;grid-template-columns:1fr 1fr;gap:3cqi;align-items:center;padding-bottom:2cqi;}
+  .brew-brief header,.brew-brief + section header {margin-bottom:0;}
+  .brew-brief h2 {font-size:clamp(1.45rem,3.4cqi,2.8rem);}
+  .brew-brief + section {padding-top:2.5cqi;}
+  .brew-brief .studies {display:grid;gap:1cqi;}
+  .brew-brief figure + figure {margin:0;}
+  .brew-brief figcaption {font-size:.8rem;}
+  @container(max-width:780px){
+    .brew-brief {grid-template-columns:1fr;padding-bottom:1.2rem;}
+    .brew-brief .art {aspect-ratio:2;}
+    .brew-brief + section {padding-top:1.2rem;}
   }
 </style>

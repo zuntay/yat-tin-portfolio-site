@@ -1,0 +1,84 @@
+<div class="pen-runway">
+<figure data-pen-table>
+  <div class="hint" hidden>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 22 7.5V17L12 22 2 17V7.5ZM2 7.5 12 13 22 7.5M12 13V22"/></svg>
+    <span>3D model</span><span class="scroll-hint">Scroll to roll</span><span>Drag to rotate</span>
+  </div>
+  <div class="stage">
+    <p class="fallback">In the CAD study, the tip sits 5.1 mm above the desk on spheres S3 and S4. Rolling onto S2 and S4 raises it to 16.5 mm. Both estimates assume uniform density.</p>
+    <canvas hidden aria-label="Three-dimensional LINEFORM pen. Copper rings mark where the pen touches the table."></canvas>
+    {[1,2,3].map(()=><span class="contact" aria-hidden="true"></span>)}
+    <div class="metrics" hidden>
+      <span>Tip <strong data-tip></strong></span>
+      <output aria-live="off"></output>
+      <span>Button <strong data-button></strong></span>
+    </div>
+  </div>
+  <div class="tools" hidden>
+    <div role="group" aria-label="Resting position">
+      {[1,2,3,4].map(n => <button aria-label={'Position ' + n} aria-pressed={n===1}>0{n}</button>)}
+    </div>
+    <button class="playback" aria-label="Pause automatic rolling">Pause</button>
+    <button class="view" aria-pressed="false">Side view</button>
+  </div>
+  <figcaption hidden>Rings mark where the pen touches the desk. Heights show the gap under the writing point and push button, assuming uniform density in the CAD model.</figcaption>
+</figure>
+</div>
+<script>
+  const table = document.querySelector<HTMLElement>('[data-pen-table]');
+  if (table) {
+    const load = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      load.disconnect();
+      import('../scripts/pen-table').then(({ mount }) => mount(table))
+        .catch(() => console.warn('LINEFORM is displaying the contact summary.'));
+    }, {rootMargin:'450px'});
+    load.observe(table);
+  }
+</script>
+<style>
+  .pen-runway { margin:1.5rem 0 0; }
+  .pinned::after { content:""; display:block; height:var(--travel); }
+  .pinned figure { position:sticky; top:var(--pin-top); }
+  figure { margin:0; }
+  .stage { display:grid; align-items:center; position:relative; background:var(--color-paper); aspect-ratio:2.35; }
+  .fallback { padding: 1.5rem; }
+  canvas {
+    mask-image:linear-gradient(transparent,black 23%,black 75%,transparent),
+      linear-gradient(90deg,transparent,black 5%,black 95%,transparent);
+    mask-composite:intersect;
+  }
+  canvas { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; touch-action:pan-y; }
+  canvas:active { cursor:grabbing; }
+  .contact { position:absolute; bottom:5%; display:flex; flex-direction:column; align-items:center; transform:translateX(-50%); color:#7c391d; font:500 clamp(.7rem,1vw,.95rem) var(--font-mono); pointer-events:none; }
+  .contact:not(:empty)::before { content:""; width:1px; flex:1; background:currentColor; opacity:.65; margin-bottom:.35rem; }
+  .hint { display:flex; align-items:center; gap:.5em; font-size:clamp(.75rem,1.1vw,.95rem); color:var(--ink); margin-bottom:.6rem; }
+  .hint span + span::before { content:"·"; margin-right:.5em; }
+  .metrics { position:absolute; inset:4% 3% auto; display:flex; justify-content:space-between; align-items:center; pointer-events:none; font:500 clamp(.75rem,1.1vw,1rem) var(--font-mono); }
+  .metrics strong { color:var(--ink); font-weight:500; }
+  @media(prefers-reduced-motion:reduce) { .playback, .scroll-hint { display:none; } }
+  @media(max-width:650px) {
+    .metrics strong { display:block; }
+    .metrics span:last-child { text-align:right; }
+    .hint { flex-wrap:wrap; }
+    .playback { margin-left:auto; }
+  }
+  .tools [role=group] { display:flex; margin-right:auto; }
+  .tools [role=group] button { position:relative; }
+  .tools [role=group] button[aria-pressed=true] { box-shadow:none; }
+  .tools [role=group] button[aria-pressed=true]::after {
+    content:""; position:absolute; inset:auto 0 0; height:2px;
+    background:currentColor; transform-origin:left; transform:scaleX(var(--fraction,1));
+  }
+  .tools { display:flex; flex-wrap:wrap; border-bottom:1px solid var(--color-line); }
+  button { background:none; border:none; cursor:pointer; font:500 .87rem var(--font-mono); min-width:44px; min-height:48px; padding:0 1em; }
+  button:hover, button[aria-pressed=true] { color:var(--ink); box-shadow: inset 0 -2px; }
+  figcaption { margin-top:1rem; max-width:68ch; font-size:.9rem; color:var(--color-muted); }
+  @media(max-width:650px) {
+    .stage { aspect-ratio:1.4; }
+    button { min-width:clamp(36px,11vw,44px); padding:0 .35em; font-size:.76rem; }
+  }
+  @media(max-width:350px) {
+    button { min-width:32px; padding-inline:.15em; font-size:.72rem; }
+  }
+</style>
