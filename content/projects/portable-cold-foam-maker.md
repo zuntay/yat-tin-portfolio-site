@@ -9,9 +9,9 @@ secondaryCategories: ["project-management"]
 context: "Starbucks × Vitamix"
 stage: "Supplier transfer and production launch"
 role: "Project management and design for manufacture"
-cover: "/images/projects/cold-foam-maker/cover.svg"
+cover: "/images/projects/cold-foam-maker/iced-coffee-cover.png"
 hero: "/images/projects/cold-foam-maker/orange-studio.png"
-coverAlt: "Vitamix portable cold foam maker on a light background"
+coverAlt: "A hand pours cold foam from the Vitamix portable cold foam maker over iced coffee."
 heroAlt: "A hand pours cold foam from the portable foam maker into a steel pitcher against an orange backdrop."
 outputs: []
 links: []

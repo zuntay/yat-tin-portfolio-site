@@ -1,0 +1,117 @@
+---
+const moments = [
+  ['Before school','Leave a note','A parent draws a heart on the lid and wraps the box in a furoshiki, a Japanese wrapping cloth.'],
+  ['At lunch','Unwrap the message','Untying the cloth reveals the drawing before the child opens the box.'],
+  ['After lunch','Send a reply','The child erases the heart, draws a smile and brings the empty box home.'],
+];
+---
+<ol aria-label="An example of how a family could use Message Bento" data-bento-flow>
+  {moments.map(([when,title,text],i)=>(
+    <li>
+      <svg viewBox="0 0 300 208" fill="none" aria-hidden="true">
+        <defs>
+          <filter id={'lift'+i} x="-40%" y="-40%" width="180%" height="200%">
+            <feDropShadow dx="1" dy="3" stdDeviation="2" flood-color="#423446" flood-opacity=".23"/>
+            <feDropShadow dx="2" dy="7" stdDeviation="5" flood-color="#49384b" flood-opacity=".09"/>
+          </filter>
+          <linearGradient id={'lid'+i} x2=".5" y2="1">
+            <stop stop-color="#fff"/><stop offset="1" stop-color="#e5e2e6"/>
+          </linearGradient>
+          {i===1 && <pattern id="waves" width="24" height="12" patternUnits="userSpaceOnUse">
+            <rect width="24" height="12" fill="#817799"/>
+            <path d="M0 12a12 12 0 0 1 24 0M3 12a9 9 0 0 1 18 0M6 12a6 6 0 0 1 12 0M9 12a3 3 0 0 1 6 0" stroke="#f8eeff" stroke-width="1" opacity=".6"/>
+          </pattern>}
+        </defs>
+        <g transform={`rotate(${[-6,0,6][i]} 150 104)`}>
+          {i===1 && <path d="M18 43 71 8l160 7 51 31-7 125-62 29-139-9-53-22Z" fill="url(#waves)" opacity=".65"/>}
+          <g filter={`url(#lift${i})`}>
+            <rect x="52" y="33" width="196" height="148" rx="33" fill="#bbb4c7"/>
+            <rect x="52" y="29" width="196" height="148" rx="33" fill={`url(#lid${i})`} stroke="#aca4ae"/>
+            <rect x="59" y="36" width="182" height="134" rx="27" stroke="#d1ccd3" stroke-width="3"/>
+            <path d="M150 37v132M60 105h90" stroke="#cfc9d1" stroke-width="5"/>
+            <path d="M152 37v132M60 107h90" stroke="white" stroke-width="3"/>
+            {[44,240].map(x=><rect x={x} y="70" width="16" height="67" rx="7" fill="#c2b5d6" stroke="#a597b6"/>)}
+            {i!==2 && <>
+              <g transform="rotate(-12 104 70)" stroke="#668252" stroke-width="1.3">
+                {[0,1,2].map(n=><g transform={`translate(${n===1 ? -6 : 0} ${n*15})`}>
+                  <path d="M74 57Q91 34 137 49Q118 66 74 57Z" fill="#9bb373"/>
+                  {[89,104,119].map((x,j)=><circle cx={x} cy={52-j*1.4} r="5.8" fill="#cad998"/>)}
+                </g>)}
+              </g>
+              <g transform="rotate(7 103 137)">
+                {[0,1,2].map(n=><rect x={70+n*23} y="114" width="22" height="43" rx="6" fill="#f4c974" stroke="#d5a158" stroke-width="1.5"/>)}
+                <path d="M77 119v28m22-25v28m24-30v28" stroke="#ffedb4" stroke-width="4" stroke-linecap="round"/>
+              </g>
+              {[0,1,2].map(n=><g transform={`translate(0 ${n*39}) rotate(${n===1?5:-6} 196 64)`}>
+                <rect x="160" y="46" width="71" height="35" rx="15" fill="#fffefa" stroke="#d7d2c2"/>
+                <rect x="181" y="46" width="25" height="35" rx="3" fill="#46574b"/>
+                <path d="M211 54l3 2m5 6 4-1m-7 10 2-2m-46-11 3-2m-6 11 2 2" stroke="#c58d6f" stroke-width="2"/>
+              </g>)}
+            </>}
+            <rect x="104" y="66" width="92" height="76" rx="15" fill="#68606c" opacity=".22"/>
+            <rect x="105" y="64" width="90" height="74" rx="14" fill="#fffdfa" stroke="#b7b0bf" stroke-width="1.7"/>
+            {i!==2 ?
+              <path class:list={{ink:i===0}} pathLength="1" d="M150 122C140 109 117 95 131 85Q141 78 151 96C162 67 189 84 167 106L149 123" stroke="#b75860" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/> :
+              <path class="ink" pathLength="1" d="M140 88l-1 6M161 88l-1 6m-30 8q19 35 40-1" stroke="#316968" stroke-width="4.5" stroke-linecap="round"/>}
+          </g>
+          {i===1 && <g stroke="#685c80" stroke-width="1.6" stroke-linejoin="round">
+            <g class="fold left">
+              <path d="M27 43Q49 22 76 24L164 99 66 183Q31 183 25 164Z" fill="url(#waves)"/>
+              <path d="M58 23 158 102 38 62Z" fill="#544667" opacity=".35"/>
+              <path d="M151 101Q116 54 80 79Q113 108 151 101Z" fill="#b7abc9"/>
+            </g>
+            <g class="fold right">
+              <path d="M273 42Q248 22 223 24L137 101 232 183Q267 184 275 164Z" fill="url(#waves)"/>
+              <path d="M247 175 142 103 262 146Z" fill="#544667" opacity=".35"/>
+              <path d="M146 104Q177 61 224 80Q180 113 146 104Z" fill="#b7abc9"/>
+              <rect x="135" y="89" width="30" height="29" rx="11" fill="url(#waves)"/>
+            </g>
+          </g>}
+          {i!==1 && <g transform="translate(207 136) rotate(-54)" stroke="#746b76" stroke-width="1.4">
+            <path d="M0 0 18-6H131Q138 0 131 6H18Z" fill="#fffefa"/>
+            <path d="M18-6V6M4 0h-4m40 4h86" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M88-6v-4h39v4" fill="#b6aabb"/>
+          </g>}
+        </g>
+      </svg>
+      <div><span>{when}</span><h3>{title}</h3><p>{text}</p></div>
+    </li>
+  ))}
+</ol>
+<script>
+  const flow = document.querySelector('[data-bento-flow]');
+  if (flow) {
+    new IntersectionObserver(([entry]) => {
+      flow.classList.toggle('telling', entry.isIntersecting);
+    }, {threshold:.35}).observe(flow);
+  }
+</script>
+<style>
+  ol { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3cqi; margin:1rem 0 0; padding:0; list-style:none; }
+  svg { display:block; width:100%; margin:0 auto .9rem; }
+  li { position:relative; margin:0; }
+  li + li::before { content:'→'; position:absolute; right:calc(100% + 1.5cqi); top:10.85cqi; transform:translate(50%,-50%); color:#857796; font:400 2.1rem/1 var(--font-display); }
+  span { font:650 .72rem/1.4 var(--font-body); color:#68587d; text-transform:uppercase; letter-spacing:.09em; }
+  h3 { font:400 clamp(1.35rem,2.5cqi,1.75rem)/1.15 var(--font-display); margin:.32rem 0 .45rem; letter-spacing:-.025em; }
+  p { font-size:.95rem; line-height:1.5; margin:0; }
+  .left { transform-origin:24px 103px; }
+  .right { transform-origin:276px 103px; }
+  .fold { transform:scaleX(.52); }
+  @media(prefers-reduced-motion:no-preference) {
+    .telling .ink { stroke-dasharray:1; animation:write 1.2s ease-in-out both; }
+    .telling .fold { animation:unwrap 1s 1.35s ease-in-out both; }
+    .telling li:last-child .ink { animation-delay:2.5s; }
+  }
+  @keyframes write { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+  @keyframes unwrap { from { transform:scaleX(1); } to { transform:scaleX(.52); } }
+  @container(max-width:660px) {
+    ol { grid-template-columns:1fr; gap:1.35rem; margin-top:1.45rem; }
+    li { display:grid; grid-template-columns:36% 1fr; align-items:center; gap:.9rem; }
+    li + li::before { content:none; }
+    svg { margin:0; }
+  }
+  @container(max-width:420px) {
+    li { grid-template-columns:1fr; gap:.55rem; }
+    svg { justify-self:center; width:65%; max-width:12rem; }
+  }
+</style>

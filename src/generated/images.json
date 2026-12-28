@@ -17,6 +17,12 @@
     "width": 1086,
     "height": 1448
   },
+  "/images/projects/cold-foam-maker/iced-coffee-cover.png": {
+    "src": "/images/optimized/cold-foam-maker/iced-coffee-cover-1024.webp",
+    "srcset": "/images/optimized/cold-foam-maker/iced-coffee-cover-800.webp 800w, /images/optimized/cold-foam-maker/iced-coffee-cover-1024.webp 1024w",
+    "width": 1024,
+    "height": 1536
+  },
   "/images/projects/cold-foam-maker/orange-studio.png": {
     "src": "/images/optimized/cold-foam-maker/orange-studio-1600.webp",
     "srcset": "/images/optimized/cold-foam-maker/orange-studio-800.webp 800w, /images/optimized/cold-foam-maker/orange-studio-1600.webp 1600w",
@@ -131,6 +137,36 @@
     "width": 1999,
     "height": 1125
   },
+  "/images/projects/message-bento/07-heart-cover.png": {
+    "src": "/images/optimized/message-bento/07-heart-cover-1024.webp",
+    "srcset": "/images/optimized/message-bento/07-heart-cover-800.webp 800w, /images/optimized/message-bento/07-heart-cover-1024.webp 1024w",
+    "width": 1024,
+    "height": 1536
+  },
+  "/images/projects/message-bento/08-handover.png": {
+    "src": "/images/optimized/message-bento/08-handover-1600.webp",
+    "srcset": "/images/optimized/message-bento/08-handover-800.webp 800w, /images/optimized/message-bento/08-handover-1600.webp 1600w",
+    "width": 1672,
+    "height": 941
+  },
+  "/images/projects/message-bento/09-handover-portrait.png": {
+    "src": "/images/optimized/message-bento/09-handover-portrait-941.webp",
+    "srcset": "/images/optimized/message-bento/09-handover-portrait-800.webp 800w, /images/optimized/message-bento/09-handover-portrait-941.webp 941w",
+    "width": 941,
+    "height": 1672
+  },
+  "/images/projects/message-bento/10-assembly.png": {
+    "src": "/images/optimized/message-bento/10-assembly-1600.webp",
+    "srcset": "/images/optimized/message-bento/10-assembly-800.webp 800w, /images/optimized/message-bento/10-assembly-1600.webp 1600w",
+    "width": 1932,
+    "height": 3000
+  },
+  "/images/projects/message-bento/11-salmon-render.png": {
+    "src": "/images/optimized/message-bento/11-salmon-render-1600.webp",
+    "srcset": "/images/optimized/message-bento/11-salmon-render-800.webp 800w, /images/optimized/message-bento/11-salmon-render-1600.webp 1600w",
+    "width": 5334,
+    "height": 3000
+  },
   "/images/projects/rooted/01-opening.png": {
     "src": "/images/optimized/rooted/01-opening-1520.webp",
     "srcset": "/images/optimized/rooted/01-opening-800.webp 800w, /images/optimized/rooted/01-opening-1520.webp 1520w",
@@ -161,9 +197,9 @@
     "width": 973,
     "height": 813
   },
-  "/images/projects/smeg-spout/cover.png": {
-    "src": "/images/optimized/smeg-spout/cover-1086.webp",
-    "srcset": "/images/optimized/smeg-spout/cover-800.webp 800w, /images/optimized/smeg-spout/cover-1086.webp 1086w",
+  "/images/projects/smeg-spout/cover-studio.png": {
+    "src": "/images/optimized/smeg-spout/cover-studio-1086.webp",
+    "srcset": "/images/optimized/smeg-spout/cover-studio-800.webp 800w, /images/optimized/smeg-spout/cover-studio-1086.webp 1086w",
     "width": 1086,
     "height": 1448
   },

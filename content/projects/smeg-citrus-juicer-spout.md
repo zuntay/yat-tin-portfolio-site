@@ -9,7 +9,7 @@ secondaryCategories: ["project-management", "industrial-design"]
 context: "Citrus juicer renewal · 4 months"
 stage: "Product renewal and tooling"
 role: "Project management and design for manufacture"
-cover: "/images/projects/smeg-spout/cover.png"
+cover: "/images/projects/smeg-spout/cover-studio.png"
 hero: "/images/projects/smeg-spout/hero.png"
 heroAlt: "Red citrus juicer with a hand touching its spout"
 coverAlt: "Red citrus juicer with removable spout"

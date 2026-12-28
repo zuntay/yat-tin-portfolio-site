@@ -15,7 +15,7 @@ const projects = defineCollection({
     year: z.string().optional(), context: z.string(),
     stage: z.string(), role: z.string().optional(), team: z.string().optional(),
     recognition: z.string().optional(),
-    hero: z.string().optional(), heroAlt: z.string().optional(),
+    hero: z.string().optional(), portraitHero: z.string().optional(), heroAlt: z.string().optional(),
     cover: z.string(), coverAlt: z.string(), coverNote: z.string().optional(),
     heroPosition: z.enum(['top','center','bottom']).default('center'),
     thumbnailPosition: z.enum(['left', 'center', 'right']).default('center'),

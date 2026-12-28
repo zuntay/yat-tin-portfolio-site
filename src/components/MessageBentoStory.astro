@@ -1,0 +1,215 @@
+---
+import { imageAttributes } from '../../scripts/responsive-images.mjs';
+import BentoExchange from './BentoExchange.astro';
+
+interface Props { report: { label:string; url:string }; team:string }
+const {report,team} = Astro.props;
+const base = '/images/projects/message-bento/';
+const photo = (file:string) => imageAttributes(base + file);
+const board = base + '01-concept-board.jpg';
+---
+<div class="bento-story">
+  <section id="overview" class="split opening" data-reveal-group>
+    <div>
+      <span class="pm-heading">Project brief</span>
+      <h2>What does a packed lunch say?</h2>
+      <p>KOKUYO asked us to interpret a heart <span class="heart" aria-hidden="true">♡</span></p>
+      <p>We thought about the care that goes into making a Japanese bento. Someone remembers your favourite food and packs it before you leave. Hours later, you open the box and they’re somewhere else.</p>
+      <p>We added an erasable silicone pad to the lid so a handwritten note could reach you at lunch and your reply could travel home.</p>
+    </div>
+    <img {...photo('06-sharing-lunch.png')} sizes="(max-width:800px) 95vw, 44vw" alt="Concept scene showing a note on the lid beside an open bento at lunch" />
+  </section>
+
+  <section id="design-thinking">
+    <header data-reveal-group>
+      <span class="pm-heading">Design thinking</span>
+      <h2>The box makes a return trip.</h2>
+      <p>A paper note can travel with lunch. What interested us was the empty box coming back. Could the person who received the note use the same space to answer?</p>
+    </header>
+    <BentoExchange />
+  </section>
+
+  <section id="industrial-design">
+    <div class="split detail" data-reveal-group>
+      <img {...photo('05-writing-detail.png')} sizes="(max-width:800px) 95vw, 42vw" loading="lazy" alt="Pen touching the silicone writing pad on the outside of the lid" />
+      <div>
+        <span class="pm-heading">Industrial design</span>
+        <h2>Why the lid?</h2>
+        <p>The lid is the last part of the box you touch when packing lunch and the first thing you see when you unwrap it. A note on the outside stays in sight even after you set the lid aside.</p>
+        <p>The pale pad gives the handwriting a clear background. My next test would be to write, erase and wash it repeatedly. Would yesterday’s ink still show through today’s note?</p>
+      </div>
+    </div>
+    <div class="split construction" data-reveal-group>
+      <div>
+        <h3>Inside the lunchbox</h3>
+        <dl>
+          <div><dt>Writing pad</dt><dd>The 82 × 67.5 mm silicone pad sits in the centre of the clear lid, leaving the food visible around the edges.</dd></div>
+          <div><dt>Seal and clips</dt><dd>Two side clips hold the lid against a silicone ring. Neither clip gets in the way of the pen.</dd></div>
+          <div><dt>Removable trays</dt><dd>A divided tray for side dishes sits beside a larger one for rice. The 900 ml box keeps its full depth for food.</dd></div>
+        </dl>
+        <a class="text-link" href={board} target="_blank" rel="noopener">View the original concept board ↗</a>
+      </div>
+      <figure class="assembly">
+        <img {...photo('10-assembly.png')} sizes="(max-width:800px) 95vw, 42vw" loading="lazy" alt="Original exploded view of the writing pad and lid, clips and silicone seal above the two removable trays and base." />
+        <span aria-hidden="true">1</span><span aria-hidden="true">2</span><span aria-hidden="true">3</span>
+      </figure>
+    </div>
+  </section>
+
+  <section id="outcome" class="split result" data-reveal-group>
+    <div>
+      <span class="pm-heading">Team &amp; recognition</span>
+      <h2>One of ten finalists</h2>
+      <p>The four of us at Indie Common Ground shared the design work equally. In our design jams, we built on one another’s ideas for how the box could carry a conversation.</p>
+      <p>In KOKUYO’s report, judge Yanagihara singled out how the lunchbox could give parents and children another chance to talk.</p>
+      <p class="credits">{team}</p>
+    </div>
+    <a class="proof" href={report.url} target="_blank" rel="noopener noreferrer">
+      <img {...photo('02-kokuyo-finalist.jpg')} sizes="(max-width:800px) 95vw, 40vw" alt="KOKUYO DESIGN AWARD 2020 finalist panel for Message Bento, Indie Common Ground" loading="lazy" />
+      <span>{report.label} <span aria-hidden="true">↗</span></span>
+    </a>
+  </section>
+  <section id="concept-film" aria-label="Concept film">
+    <div class="film-heading">
+      <span class="pm-heading">Concept film · 37 seconds</span>
+      <button type="button" data-film-sound>Mute</button>
+    </div>
+    <button class="film-screen" type="button" aria-label="Play Message Bento film">
+      <video data-bento-film loop playsinline preload="metadata" disablepictureinpicture
+        width="1280" height="720"
+        src="/media/message-bento/concept.mp4"
+        aria-hidden="true"></video>
+      <span aria-hidden="true">▶</span>
+    </button>
+  </section>
+  <section class="colour-study" aria-label="Colour studies">
+    <span class="pm-heading">Colour studies</span>
+    <h2>Lavender, ice&nbsp;blue and salmon</h2>
+    <div class="colour-views">
+      <img {...photo('03-lavender-render.png')} sizes="(max-width:800px) 95vw, 40vw" loading="lazy" alt="Lavender lid tilted upright to show the KOKUYO logo on the clip and the divided tray behind it." />
+      <img {...photo('04-blue-render.png')} sizes="(max-width:800px) 95vw, 40vw" loading="lazy" alt="Three-quarter view of the ice blue seal and transparent lid above the trays." />
+      <img {...photo('11-salmon-render.png')} sizes="(max-width:800px) 95vw, 40vw" loading="lazy" alt="Low angle showing the rounded base and the KOKUYO logo on a salmon clip." />
+    </div>
+  </section>
+</div>
+
+<script>
+  const film = document.querySelector<HTMLVideoElement>('[data-bento-film]');
+  const sound = document.querySelector<HTMLButtonElement>('[data-film-sound]');
+  const screenButton = film?.closest('button');
+  if (film && sound && screenButton) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    film.muted = false;
+    let visible = false;
+    let manual: 'play' | 'pause' | undefined;
+    const label = () => {
+      sound.textContent = film.muted ? 'Turn sound on' : 'Mute';
+      screenButton.classList.toggle('paused', film.paused);
+      screenButton.setAttribute('aria-label', film.paused && !film.muted ? 'Play Message Bento film with sound' : (film.paused ? 'Play' : 'Pause') + ' Message Bento film');
+    };
+    const play = async () => {
+      try {
+        await film.play();
+      } catch (error) {
+        // A fresh visit may allow only silent inline playback.
+        if (error instanceof DOMException && error.name === 'NotAllowedError'
+          && !film.muted && visible && !document.hidden && manual !== 'pause') {
+          film.muted = true;
+          await film.play().catch(() => {}); // Leave the play button if all autoplay is blocked.
+        }
+      }
+      label();
+    };
+    const sync = () => {
+      if (!visible || document.hidden || manual === 'pause' || (reduced.matches && !manual)) return film.pause();
+      void play();
+    };
+    screenButton.addEventListener('click', () => {
+      manual = film.paused ? 'play' : 'pause';
+      if (manual === 'pause') film.pause();
+      else void play();
+    });
+    sound.addEventListener('click', () => {
+      film.muted = !film.muted;
+      if (!film.muted && manual !== 'pause' && !reduced.matches) void play();
+    });
+    label();
+    film.addEventListener('play', label);
+    film.addEventListener('pause', label);
+    film.addEventListener('volumechange', label);
+    // Start at the viewport guide, then keep playing until the film leaves view.
+    const checkPosition = () => {
+      const { top, bottom } = film.getBoundingClientRect();
+      const guide = window.innerHeight * 0.4;
+      const inView = bottom > 0 && top < window.innerHeight;
+      const active = inView && (visible || !film.paused || (top <= guide && bottom >= guide));
+      if (active === visible) return;
+      visible = active;
+      sync();
+    };
+    window.addEventListener('scroll', checkPosition, { passive:true });
+    window.addEventListener('resize', checkPosition);
+    window.addEventListener('load', checkPosition);
+    checkPosition();
+    document.addEventListener('visibilitychange', sync);
+    reduced.addEventListener('change', sync);
+  }
+</script>
+
+<style>
+  .bento-story { container-type:inline-size; display:grid; gap:clamp(2rem,3.5vw,3.8rem); }
+  section { scroll-margin-top:calc(var(--header-height) + 1rem); }
+  .split { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:4cqi; }
+  .opening { grid-template-columns: 41fr 59fr; }
+  .pm-heading { font:700 .75rem/1.45 var(--font-body); letter-spacing:.09em; text-transform:uppercase; color:#1a6670; }
+  h2,.bento-story #outcome h2,h3 { font:400 clamp(2rem,4.4cqi,3.4rem)/1.08 var(--font-display); letter-spacing:-.035em; margin:.4rem 0 .85rem; text-wrap:balance; }
+  h3 { font-size:clamp(1.65rem,3.3cqi,2.5rem); }
+  p { max-width:66ch; margin:0; font-size:1rem; line-height:1.55; }
+  p + p { margin-top:.7rem; }
+  .heart { color:#a34b58; font-size:1.65em; line-height:0; vertical-align:-.12em; }
+  img { width:100%; height:auto; display:block; }
+  .opening img { aspect-ratio:1.42; object-fit:cover; }
+  .colour-study { border-top:1px solid #d9d6ce; padding-top:1.55rem; }
+  .colour-views { display:grid; grid-template-columns:1fr 1fr; gap:clamp(.5rem,1.2cqi,1rem); margin-top:1.4rem; }
+  .colour-views img { height:100%; min-height:0; object-fit:cover; aspect-ratio:2.15; }
+  .colour-views img:first-child { grid-row:span 2; aspect-ratio:auto; object-position:16% center; }
+  .colour-views img:last-child { object-position:center 10%; }
+  .film-screen { position:relative; display:block; width:100%; padding:0; border:0; cursor:pointer; background:white; }
+  .film-screen span { display:none; position:absolute; inset:0; margin:auto; width:3.5rem; height:3.5rem; border-radius:50%; background:#19292bc9; color:white; font-size:1.25rem; }
+  .film-screen.paused span { display:grid; place-items:center; }
+  .film-heading { display:flex; align-items:center; justify-content:space-between; border-top:1px solid #d9d6ce; padding:.75rem 0; gap:.5rem; }
+  .film-heading button { background:none; border:0; padding:.75rem 0; font:600 .9rem var(--font-body); color:#1a6670; cursor:pointer; text-decoration:underline; text-underline-offset:.25em; flex-shrink:0; }
+  #concept-film video { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; pointer-events:none; }
+  #design-thinking,.bento-story #outcome { border-block-start:1px solid #d9d6ce; padding-top:1.55rem; margin:0; }
+  #design-thinking { border-block-end:1px solid #d9d6ce; padding-bottom:1.55rem; }
+  .construction { margin-top:clamp(1.6rem,4cqi,3rem); }
+  dl { margin:1.25rem 0; counter-reset:part; }
+  dl div { counter-increment:part; padding-left:2.35rem; position:relative; margin-bottom:1rem; }
+  dt { font-weight:650; }
+  .credits { color:var(--color-muted); font-size:.84rem; }
+  dd { margin:.2rem 0 0; font-size:.96rem; line-height:1.45; }
+  .assembly { position:relative; margin:0; aspect-ratio:1; overflow:hidden; }
+  .assembly img { position:absolute; top:50%; left:50%; width:90%; transform:translate(-50%,-50%); }
+  dt::before,.assembly span {
+    display:grid; place-items:center; border-radius:50%; background:#884a33; color:white;
+    width:1.55rem; height:1.55rem; font:650 .8rem/1 var(--font-body); position:absolute;
+  }
+  dt::before { content:counter(part); top:0; left:0; }
+  .assembly span { transform:translate(-50%,-50%); box-shadow:0 0 0 3px #fff9; }
+  .assembly span:nth-of-type(1) { left:52%; top:11.5%; }
+  .assembly span:nth-of-type(2) { left:22%; top:25.5%; }
+  .assembly span:nth-of-type(3) { left:35%; top:54%; }
+  .proof { display:block; color:inherit; text-decoration:none; background:#fff; padding:.6rem; box-shadow:0 2px 4px #49364520,0 7px 15px #453a3015; transform:rotate(1.5deg); }
+  .proof > span { display:flex; gap:.5rem; justify-content:space-between; padding:.85rem .45rem .35rem; font-weight:600; font-size:.9rem; }
+  .proof:is(:hover,:focus-visible) > span { text-decoration:underline; text-underline-offset:.22em; }
+  @container(max-width:625px) {
+    .colour-views { grid-template-columns:1fr; }
+    .colour-views img:first-child { grid-row:auto; aspect-ratio:1.6; }
+    .split { grid-template-columns:1fr; gap:1.15rem; }
+    .opening img { aspect-ratio:auto; }
+    .detail img { order:2; }
+    .construction .assembly { order:-1; width:min(100%,24rem); justify-self:center; }
+    .proof { margin:.5rem; }
+  }
+
+</style>
