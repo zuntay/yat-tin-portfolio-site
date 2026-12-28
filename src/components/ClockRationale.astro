@@ -1,0 +1,383 @@
+---
+import ClockContexts from './ClockContexts.astro';
+
+const tasks = [
+  ['5:05', 'Review sketch'],
+  ['5:20', 'Take a break'],
+  ['5:30', 'Revise drawing'],
+  ['5:50', 'Send to client'],
+];
+---
+<section class="rationale" aria-labelledby="why-clock">
+  <span class="label">Design thinking</span>
+  <h3 id="why-clock">What changes when a bedside alarm moves to a desk?</h3>
+  <ClockContexts />
+  <div id="clock-flow">
+    <figure class="paths" aria-label="Two ways to set reminders for the same four tasks">
+      <figcaption>Four reminders in one hour</figcaption>
+      <div class="workflow">
+        <div class="method warm">Bedside alarm<small>4 separate setups</small></div>
+        <div class="task-label">My schedule</div>
+        <div class="method cool">Touch of Time<small>1 setup at the start</small></div>
+        <div class="track" aria-hidden="true"><div class="fill"></div></div>
+        {[['5:00', 'Plan the hour'], ...tasks].map(([time, task], i) => (
+          <div class="moment" style={`--slot:${i+2}`}>
+            {['warm','cool'].map((tone) => {
+              const setting = tone === 'warm' ? i < tasks.length : i === 0;
+              return (
+                <div class:list={['action', tone, {setting}]}>
+                  <div class="signals" aria-hidden="true">
+                    {i > 0 && <>
+                      <span class="beam"></span>
+                      <span class="alarm">
+                        <svg viewBox="0 0 24 24">
+                          <circle cx="12" cy="13" r="8"/>
+                          <path d="M12 8v5l3 2M3 6l4-4m10 0 4 4M7 20l-1 2m11-2 1 2"/>
+                        </svg>
+                      </span>
+                    </>}
+                    {setting && <span class="press">
+                      <svg viewBox="0 0 24 24">
+                        <path d="M8 11V6a1.6 1.6 0 0 1 3.2 0v5l6 1q3 .6 2.5 4L18 22H10l-6-8q-.5-2 2-1l2 2v-4M4 8a5.7 5.7 0 1 1 11 0"/>
+                      </svg>
+                    </span>}
+                  </div>
+                  <span>{setting ? (tone === 'cool' ? 'Set all four' : (i ? 'Reset for ' : 'Set for ') + tasks[i][0]) : 'Stop alarm'}</span>
+                </div>
+              );
+            })}
+            <div class="task"><b>{time}</b><i aria-hidden="true"></i><span>{task}</span></div>
+          </div>
+        ))}
+      </div>
+    </figure>
+  </div>
+
+  <template id="flow-timeline">
+    <figure class="comparison">
+      <figcaption>Four reminders in one working hour</figcaption>
+      <div class="matrix">
+        <div class="key warm">Bedside alarm<small>One alarm at a time</small></div>
+        <div class="key cool">Touch of Time<small>Four buttons set in advance</small></div>
+        {tasks.map(([time, task], i) => (
+          <div class="column">
+            <div class="task"><b>{time}</b>{task}</div>
+            <div class="warm line">{i ? 'Reset alarm' : 'Set alarm'}</div>
+            <div class="cool line">Set at 5:00</div>
+          </div>
+        ))}
+      </div>
+    </figure>
+  </template>
+
+  <template id="flow-schedule">
+    <figure class="schedule">
+      <figcaption>What happens between tasks?</figcaption>
+      <div class="agenda">
+        <strong class="warm">One bedside alarm</strong>
+        <strong class="cool">Touch of Time</strong>
+        {tasks.map(([time,task],i) => (
+          <div class="entry">
+            <div class="task"><b>{time}</b>{task}</div>
+            <div class="warm">{i === 3 ? 'Last alarm' : '↻ Reset for ' + tasks[i+1][0]}</div>
+            <div class="cool">{i === 3 ? 'Last reminder' : tasks[i+1][0] + ' already set'}</div>
+          </div>
+        ))}
+      </div>
+    </figure>
+  </template>
+  <script is:inline>
+    const flow = new URLSearchParams(location.search).get('flow');
+    if (flow === 'timeline' || flow === 'schedule') {
+      const template = document.getElementById('flow-' + flow);
+      document.getElementById('clock-flow').replaceChildren(template.content.cloneNode(true));
+    }
+  </script>
+
+  <div class="decision">
+    <h4>A finish time, in one press</h4>
+    <p>I borrowed the rhythm of work and breaks from the Pomodoro Technique. Instead of calculating how many minutes are left until 5:20, I press where the minute hand will point at twenty past. The white light stays in view as I work.</p>
+  </div>
+</section>
+<script>
+  const diagram = document.querySelector<HTMLElement>('#clock-flow .paths');
+  if (diagram) {
+    const columns = Array.from(diagram.querySelectorAll<HTMLElement>('.moment'));
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const fill = diagram.querySelector<HTMLElement>('.fill')!;
+    const track = diagram.querySelector<HTMLElement>('.track')!;
+    let previousOffset: number | undefined;
+    let frame = 0;
+    let start = 0;
+    let previous = -1;
+    const interval = 1850;
+    const intro = 1250;
+    const hold = 1400;
+    const signals = columns.map(column => ({
+      tap: column.querySelectorAll('.press'),
+      rows: Array.from(column.querySelectorAll<HTMLElement>('.action')),
+    }));
+    const last = columns.length - 1;
+
+    function render(now: number) {
+      const elapsed = (now - start) % (interval * last + intro + hold);
+      const progress = Math.min(last, Math.max(0, elapsed - intro) / interval);
+      const segment = Math.floor(progress);
+      const t = progress - segment;
+      // Ease through each time mark while keeping the rail moving between tasks.
+      const position = segment + t * t * (3 - 2 * t);
+      fill.style.setProperty('--progress', String(position / last));
+      // Activate the dot as the fill touches its edge.
+      const step = Math.floor(position + .04);
+      // The first sweep crosses all four teal intervals. Each amber sweep
+      // travels just one interval after the preceding alarm sounds.
+      signals.forEach(({tap, rows}, i) => {
+        const arrival = i === 0 ? 0 : intro + (i - .12) * interval;
+        const sent = elapsed >= arrival + (i ? 390 : 180);
+        tap.forEach(icon => icon.classList.toggle('lit', sent));
+        if (!i) return;
+        const launch = i === 1 ? 180 : intro + (i - 1.12) * interval + 390;
+        const amounts = [(elapsed - launch) / 480, (elapsed - 180) / 155 - (i - 1)];
+        rows.forEach((row, index) => {
+          const charge = Math.max(0, Math.min(1, amounts[index]));
+          const value = String(charge);
+          if (row.style.getPropertyValue('--charge') !== value) {
+            row.style.setProperty('--charge', value);
+            row.classList.toggle('armed', charge === 1);
+          }
+        });
+      });
+      if (previous !== step) {
+        columns.forEach((column, i) => {
+          column.classList.toggle('reached', i <= step);
+          column.classList.toggle('current', i === step);
+        });
+        previous = step;
+      }
+    }
+
+    function advance(now: number) {
+      render(now);
+      frame = requestAnimationFrame(advance);
+    }
+
+    function sync() {
+      const bounds = track.getBoundingClientRect();
+      const offset = (bounds.top + bounds.bottom - innerHeight) / 2;
+      // Allow for scroll increments that carry the rail past the midpoint.
+      const crossed = previousOffset !== undefined && previousOffset * offset < 0;
+      previousOffset = offset;
+      const inView = bounds.bottom > 0 && bounds.top < innerHeight;
+      if (!inView || document.hidden || reduced.matches) {
+        if (frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+          render(start);
+        }
+        return;
+      }
+      // Start once the rail is 40% into the viewport from either edge.
+      const inStartBand = Math.abs(offset) <= innerHeight * .1 + .5;
+      if (frame || (!crossed && !inStartBand)) return;
+      start = performance.now();
+      frame = requestAnimationFrame(advance);
+    }
+
+    function configure() {
+      diagram!.classList.toggle('animated', !reduced.matches);
+      previousOffset = undefined;
+      sync();
+    }
+
+    render(start);
+    configure();
+    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    reduced.addEventListener('change', configure);
+    document.addEventListener('visibilitychange', sync);
+  }
+</script>
+<style>
+  .rationale { padding-top:1.5rem; border-top:1px solid #ccc9bf; --rule:#d9d6ce; }
+  .label { font:700 .75rem/1.45 var(--font-body); color:#1a6670; letter-spacing:.09em; text-transform:uppercase; }
+  h3,h4 { font:400 clamp(1.8rem,4cqi,3rem)/1.08 var(--font-display); letter-spacing:-.03em; margin:.55rem 0 1.1rem; text-wrap:balance; }
+  p { font-size:1rem; line-height:1.55; max-width:72ch; margin:0; }
+  figure { margin:1.4rem 0; font-size:.92rem; line-height:1.4; }
+  figcaption { font:400 1.6rem/1.2 var(--font-display); margin-bottom:1.5rem; }
+  .warm { color:#954932; --wash:#f6e6dd; }
+  .cool { color:#126669; --wash:#dceee9; }
+  .task b { display:block; font:400 clamp(1.55rem,3.2cqi,2.4rem)/1.15 var(--font-display); }
+  .matrix { display:grid; grid-template-columns:1.3fr repeat(4,1fr); text-align:center; row-gap:1rem; }
+  .column { display:grid; grid-row:1/4; grid-template-rows:subgrid; }
+  .key { text-align:left; font-weight:700; grid-column:1; grid-row:2; align-self:center; }
+  .key.cool { grid-row:3; }
+  small { display:block; font-weight:500; font-size:.82rem; }
+  .line { position:relative; padding:1.55rem 0 .4rem; font-weight:650; }
+  .line::before,.line::after { content:''; position:absolute; top:12px; left:0; width:100%; height:2px; background:currentColor; }
+  .line::after { width:12px; height:12px; left:50%; border-radius:50%; transform:translate(-50%,-42%); box-shadow:0 0 0 5px var(--wash); }
+  .line.warm::before { width:88%; left:6%; }
+  .decision { display:grid; grid-template-columns:1fr 1fr; gap:5%; }
+  .paths { border-top:1px solid var(--rule); padding-top:1.15rem; }
+  .paths figcaption { margin-bottom:.9rem; font-size:clamp(1.55rem,3cqi,2rem); }
+  .workflow {
+    display:grid;
+    grid-template-columns:21% repeat(5,minmax(0,1fr));
+    grid-template-rows:auto 7.25rem auto;
+    text-align:center;
+    margin-bottom:1.2rem;
+    --accent:#126669;
+  }
+  .method,.task-label {
+    grid-column:1;
+    padding:1rem;
+    font:400 1.28rem/1.15 var(--font-display);
+    display:grid;
+    align-content:center;
+    text-align:left;
+  }
+  .method { grid-row:1; background:var(--wash); border-radius:.75rem 0 0 .75rem; }
+  .method small { margin-top:.35rem; font:650 .86rem/1.35 var(--font-body); }
+  .task-label { grid-row:2; }
+  .method.cool { grid-row:3; }
+  .moment { display:grid; grid-column:var(--slot); grid-row:1/4; grid-template-rows:subgrid; }
+  .moment:last-child .action { border-radius:0 .75rem .75rem 0; }
+  .task,.action { display:grid; place-content:center; justify-items:center; }
+  .moment .task {
+    grid-row:2;
+    grid-template-rows:1fr 2rem 1fr;
+    align-items:center;
+    position:relative;
+    font-weight:500;
+    padding:0 .15rem;
+  }
+  .task b { align-self:end; }
+  .task span { align-self:start; }
+  .task i {
+    width:.88rem; height:.88rem; border-radius:50%;
+    background:var(--accent); box-shadow:0 0 0 3px #faf9f7;
+  }
+  .track {
+    grid-row:2; grid-column:2/-1; align-self:center;
+    margin-inline:10%; height:5px; border-radius:5px; background:#dcdad4;
+    box-shadow:inset 0 1px 2px #32281020,0 1px white;
+  }
+  .fill {
+    width:100%; height:100%; background:var(--accent); border-radius:inherit;
+    transform-origin:top left; transform:scaleX(var(--progress,1));
+  }
+  .action { grid-row:1; padding:1rem .1rem; gap:.45rem; background:var(--wash); font-size:clamp(.8rem,1.45cqi,.95rem); }
+  .action.cool { grid-row:3; }
+  .setting { font-weight:650; }
+  .signals {
+    --size:2.3rem;
+    --offset:1.35rem;
+    position:relative; display:flex; justify-content:center;
+    gap:.4rem; width:100%; align-items:center;
+  }
+  .action { grid-template-columns:100%; padding-inline:0; align-content:start; }
+  .press,.alarm {
+    display:grid; place-items:center; border-radius:50%; position:relative;
+    width:var(--size); height:var(--size); background:currentColor;
+    box-shadow:inset 0 2px 3px #ffffff48,inset 0 -2px 3px #0002,0 2px 4px #39221626;
+  }
+  .signals svg { width:60%; fill:none; stroke:white; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  .animated .press:not(.lit),.animated .action:not(.armed) .alarm {
+    background:var(--wash); box-shadow:inset 0 0 0 1.5px currentColor;
+  }
+  .animated .press:not(.lit) svg,.animated .action:not(.armed) .alarm svg { stroke:currentColor; }
+  .beam {
+    --from:0rem; --to:0rem;
+    position:absolute; height:4px; top:calc(50% - 2px);
+    left:calc(-50% + var(--from) + var(--size)/2);
+    right:calc(50% + var(--to) + var(--size)/2);
+    background:color-mix(in srgb,currentColor 15%,transparent);
+  }
+  .warm.setting .beam { --to:var(--offset); }
+  .moment + .moment + .moment .warm .beam { --from:var(--offset); }
+  .beam::before {
+    content:""; display:block; width:100%; height:100%; background:currentColor;
+    transform-origin:top left; transform:scaleX(var(--charge,1));
+  }
+  .animated .action:not(.armed) .beam::before { box-shadow:0 0 9px currentColor; }
+  .animated .armed .alarm { animation:charge .45s ease-out; }
+  .animated .current .alarm svg { animation:ring .5s ease-in-out; }
+  .animated .press.lit { animation:tap .55s ease-out; }
+  @keyframes charge {
+    35% { transform:scale(1.13); box-shadow:0 0 14px currentColor; }
+  }
+  @keyframes ring {
+    20%,60% { transform:rotate(18deg); }
+    40%,80% { transform:rotate(-18deg); }
+  }
+  .paths:not(.animated) .fill,.paths:not(.animated) .beam::before { transform:none; }
+  .animated .moment:not(.reached) i { background:#c5c4bc; }
+  .animated .current .task { color:var(--accent); }
+  .animated .current i { box-shadow:0 0 0 3px #faf9f7,0 0 0 8px #12666924; }
+  .animated .reached:not(.current) .alarm { opacity:.58; }
+  .animated .current .action { font-weight:700; background:color-mix(in srgb,currentColor 10%,var(--wash)); }
+  @keyframes tap {
+    30% { transform:scale(.82); }
+    60% { transform:scale(1.08); outline:2px solid currentColor; outline-offset:.3rem; }
+    100% { transform:scale(1); outline:2px solid transparent; outline-offset:.65rem; }
+  }
+  .agenda,.entry { display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:1rem; align-items:center; }
+  .agenda strong:first-child { grid-column:2; }
+  .entry { grid-column:1/-1; padding-top:1rem; border-top:1px solid var(--rule); }
+  .entry .task { display:flex; align-items:center; gap:1rem; }
+  .entry .cool,.entry .warm { border-left:3px solid; padding:.7rem; background:var(--wash); }
+  .decision { align-items:center; padding-block:1.1rem; border-block:1px solid #ccc9bf; }
+  h4 { color:#14656c; font-size:clamp(1.6rem,3.2cqi,2.3rem); margin:0; }
+  @container(max-width:820px) {
+    .decision { grid-template-columns:1fr; gap:1.5rem; }
+    .entry .task { display:block; }
+  }
+  @container(max-width:640px) {
+    .matrix { grid-template-columns:1fr 1fr 1fr; gap:0 .4rem; font-size:.82rem; }
+    .column { grid-row:auto; grid-column:1/-1; grid-template-columns:subgrid; grid-template-rows:auto; align-items:center; }
+    .key,.key.cool { grid-row:1; grid-column:2; text-align:center; align-self:start; margin-bottom:.7rem; }
+    .key.cool { grid-column:3; }
+    .matrix .task { text-align:left; padding:.7rem 0; }
+    .line { padding:0; align-self:stretch; display:grid; place-items:center; }
+    .line::before,.line.warm::before { left:50%; width:2px; height:100%; top:0; }
+    .line.warm::before { height:80%; top:10%; }
+    .line { isolation:isolate; }
+    .line::before { z-index:-2; }
+    .line::after { z-index:-1; inset:50% 0 auto; transform:translateY(-50%); width:auto; height:2.2rem; border-radius:6px; background:var(--wash); box-shadow:none; }
+    .agenda,.entry { font-size:.78rem; gap:.35rem; grid-template-columns:repeat(3,1fr); }
+    .entry .cool,.entry .warm { padding:.4rem; }
+  }
+  @container(max-width:740px) {
+    .workflow { grid-template-columns:1fr 1.3fr 1fr; grid-template-rows:auto repeat(5,6rem); font-size:.8rem; }
+    .method,.task-label { grid-row:1; padding:.75rem .12rem; text-align:center; font:650 .82rem/1.3 var(--font-body); }
+    .task-label { grid-column:2; }
+    .method.cool { grid-area:1/3; }
+    .method small { font-size:.72rem; }
+    .moment { grid-row:var(--slot); grid-column:1/-1; grid-template-columns:subgrid; grid-template-rows:auto; }
+    .method { border-radius:.7rem .7rem 0 0; }
+    .moment:last-child .action { border-radius:0 0 .7rem .7rem; }
+    .action {
+      grid-row:1; grid-column:1; grid-template-columns:1.8rem 1fr;
+      gap:.15rem; padding:0 .2rem; align-content:stretch; align-items:center;
+      font-size:clamp(.7rem,3cqi,.85rem); line-height:1.25;
+    }
+    .signals { --size:1.65rem; --offset:1rem; flex-direction:column; gap:.35rem; height:100%; }
+    .beam {
+      width:3px; height:auto; left:calc(50% - 1.5px);
+      top:calc(-50% + var(--from) + var(--size)/2);
+      bottom:calc(50% + var(--to) + var(--size)/2);
+    }
+    .beam::before { transform:scaleY(var(--charge,1)); }
+    .action.cool { grid-row:1; grid-column:3; }
+    .moment .task { grid-row:1; grid-column:2; grid-template-rows:1fr 1fr; grid-template-columns:1.5rem 1fr; justify-items:start; text-align:left; padding:0 .2rem; }
+    .task i { grid-area:1/1/3/2; justify-self:center; width:.7rem; height:.7rem; }
+    .task b,.task span { padding-left:.4rem; }
+    .track { grid-column:2; grid-row:2/-1; width:4px; height:auto; align-self:stretch; margin:3rem 0 3rem calc(.95rem - 2px); }
+    .fill { transform:scaleY(var(--progress,1)); }
+    .paths figcaption { text-wrap:balance; }
+  }
+  @container(max-width:265px) {
+    .workflow { margin-inline:-1rem; }
+    .action { padding-inline:.1rem; gap:.1rem; }
+    .moment .task { font-size:.75rem; }
+  }
+</style>

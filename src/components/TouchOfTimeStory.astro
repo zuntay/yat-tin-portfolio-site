@@ -1,0 +1,151 @@
+---
+import ClockThinking from './ClockThinking.astro';
+interface Props { links: { label: string; url: string }[] }
+const { links } = Astro.props;
+const media = '/media/touch-of-time/';
+const photos = [
+  ['reception', 'Guests arriving outside the auditorium', 'At the reception'],
+  ['auditorium', 'Audience watching the awards presentation on the auditorium screen', 'Inside the auditorium'],
+];
+---
+<div class="clock-story">
+  <section id="overview">
+    <div class="brief-opening">
+      <div data-reveal-group>
+        <span class="pm-heading">Project brief</span>
+        <h2>A clock designed for the working day</h2>
+        <p>When I started freelancing, I often glanced at the clock and thought, “I’ll finish this by twenty past.” Why couldn’t I just press that spot? I turned the twelve hour marks into buttons so people can plan several tasks and breaks at a glance.</p>
+      </div>
+    <video width="1920" height="1080" loop playsinline muted disablepictureinpicture preload="none" poster={media+'assembly-poster.webp'} aria-label="15-second silent CAD animation of disassembly, a button press and reassembly" id="clock-film">
+      <source src={media+'Touch-of-Time-alpha.webm'} type='video/webm; codecs="vp9"' />
+      <source src={media+'Touch-of-Time-alpha.mov'} type='video/quicktime; codecs="hvc1"' />
+    </video>
+    </div>
+    <button class="playback" type="button" aria-controls="clock-film" data-clock-playback>Play animation</button>
+  </section>
+  <section id="design-thinking">
+    <h2 class="sr-only">Design thinking</h2>
+    <ClockThinking />
+  </section>
+  <section id="physical-design">
+    <div class="handling" data-reveal-group>
+      <img src={media+'face-down.webp'} width="1200" height="676" alt="Touch of Time resting face down on its raised rim, with the wide stop panel visible" loading="lazy" />
+      <div>
+        <span class="eyebrow">Industrial design</span>
+        <h2>Designing for touch</h2>
+        <p>I shaped the case to fit in one hand. The rounded silicone buttons are easy to find by touch and let the white light shine through. I wanted a glance at the clock to become a habit of choosing when to pause.</p>
+        <p>The rim sits slightly higher than the buttons. When the clock rests face down, the rim takes its weight and prevents accidental presses.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="outcome">
+    <div class="award-feature" data-reveal-group>
+      <header>
+        <span class="eyebrow">Exhibition</span>
+        <h2>Smart Design Global 2026</h2>
+        <p>Touch of Time was a finalist in the Conceptual category. The clock went on display at the awards ceremony in Hong Kong.</p>
+      </header>
+      {links.map(link => (
+        <a class="award-card" href={link.url} target="_blank" rel="noopener noreferrer">
+          <img src={media+'exhibited-clock.webp'} width="1200" height="800" loading="lazy" alt="Touch of Time beside its exhibition name card" />
+          <span>Smart Design Global <span aria-hidden="true">↗</span></span>
+          <strong>{link.label}</strong>
+        </a>
+      ))}
+    </div>
+    <div class="ceremony" data-gallery-reveal>
+      {photos.map(([file,alt,label]) => (
+        <figure>
+          <a href={media+file+'.webp'}><img src={media+file+'.webp'} width="960" height="640" alt={alt} loading="lazy" /></a>
+          <figcaption>{label}</figcaption>
+        </figure>
+      ))}
+    </div>
+    <a class="text-link" href={media+'exhibition.webp'}>View the full exhibition table ↗</a>
+  </section>
+</div>
+<script>
+  const film = document.querySelector<HTMLVideoElement>('#clock-film');
+  if (film) {
+    // Safari supports the HEVC alpha export. Prefer it to its VP9 decoder.
+    if (navigator.vendor.includes('Apple') && film.canPlayType('video/mp4; codecs="hvc1"')) {
+      const hevc = film.querySelector('source:last-of-type');
+      if (hevc) { film.prepend(hevc); film.load(); }
+    }
+    const playback = document.querySelector<HTMLButtonElement>('[data-clock-playback]')!;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let wantsPlayback = !reduced.matches;
+    let visible = false;
+    const sync = () => {
+      if (visible && wantsPlayback && !document.hidden) film.play().catch(() => {});
+      else film.pause();
+    };
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }, { threshold: 0 }).observe(film);
+    document.addEventListener('visibilitychange', sync);
+    reduced.addEventListener('change', () => { wantsPlayback = !reduced.matches; sync(); });
+    playback.addEventListener('click', () => { wantsPlayback = film.paused; sync(); });
+    film.addEventListener('play', () => { playback.textContent = 'Pause animation'; });
+    film.addEventListener('pause', () => { playback.textContent = 'Play animation'; });
+
+  }
+</script>
+<style>
+  .clock-story { display: grid; gap: clamp(1.8rem, 3.2vw, 3.35rem); }
+  section { scroll-margin-top: calc(var(--header-height) + 1rem); }
+  header { max-width: 46rem; margin-bottom: .8rem; }
+  h2 { font-size: clamp(2rem, 3.5vw, 3.6rem); margin: .35rem 0 .7rem; text-wrap: balance; }
+  .eyebrow { color: #226b7b; }
+  p { max-width: 65ch; margin: 0 0 1em; }
+  .handling { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: center; gap: clamp(1rem, 2.5vw, 2.5rem); }
+  figure { margin: 0; }
+  img, video { display: block; width: 100%; height: auto; }
+  video { background: transparent; pointer-events: none; }
+  .playback { margin: .4rem 0 0 auto; font: 500 .85rem/1.5 var(--font-body); text-decoration: underline; text-underline-offset: .2em; }
+  #overview, #physical-design { container-type: inline-size; }
+  .clock-story #outcome { padding-top:0; margin-top:0; }
+  .clock-story #outcome h2 { margin:.35rem 0 .7rem; }
+  .brief-opening { display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); align-items: center; }
+  .brief-opening > div { grid-area: 1 / 1 / 2 / 6; z-index: 1; }
+  .brief-opening video {
+    grid-area: 1 / 4 / 2 / -1;
+    width:104%; margin-left:-6%;
+    mask-image:linear-gradient(to right,transparent 13%,black 33%);
+  }
+  .brief-opening p { max-width: 30ch; }
+  @container (max-width: 660px) {
+    .brief-opening { display:flex; flex-direction:column; align-items:stretch; }
+    .brief-opening p { max-width: 60ch; margin-bottom:0; }
+    .brief-opening video { width:114%; margin:-5% -7% 0; mask-image:none; }
+  }
+  .brief-opening p { font-size: clamp(1.05rem,1.45vw,1.3rem); }
+  .handling p { margin:0 0 .65rem; line-height:1.5; }
+  .handling h2 { font-size:clamp(1.8rem,3vw,3rem); }
+
+  figcaption { margin-top: .5rem; font-size: .84rem; color: var(--color-muted); }
+  .ceremony { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(1rem,2vw,2rem); }
+  button { display: block; text-align: left; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; font: 500 clamp(1.25rem,2vw,1.75rem)/1.25 var(--font-display); }
+  button:hover, button:focus-visible { text-decoration: underline; }
+
+  .award-feature { display:grid; grid-template-columns: .85fr 1.15fr; gap:clamp(1rem,4vw,3rem); align-items:center; }
+  .award-card { justify-self:center; display:grid; width:min(95%,24rem); padding:.5rem .5rem .85rem; gap:.5rem; background:white; border-radius:.8rem; color:inherit; text-decoration:none; box-shadow:-2px 5px 12px #453a3029; transform:rotate(3deg); }
+  .award-card img { border-radius:.5rem; }
+  .award-card > span { justify-self:start; margin-left:.35rem; padding:.2rem .6rem; background:#226b7b; color:white; border-radius:1rem; font-size:.84rem; font-weight:650; }
+  .award-card strong { margin-inline:.35rem; }
+  .award-card:is(:hover,:focus-visible) strong { text-decoration:underline; }
+  .ceremony { margin:1.6rem 0 .65rem; }
+  @media (max-width: 800px) {
+    :global(body:has(.clock-story) .flower-widget) { --flower-scale: 1; }
+  }
+  @media (max-width: 580px) {
+    :global(body:has(.clock-story) .flower-widget) { width:34px; left:0; }
+  }
+  @container (max-width: 600px) {
+    .handling, .award-feature { grid-template-columns: 1fr; }
+    .ceremony { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .handling img { order:2; }
+  }
+</style>

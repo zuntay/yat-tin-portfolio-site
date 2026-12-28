@@ -1,0 +1,89 @@
+<div class="contexts">
+  {['bedside', 'desk'].map((scene, work) => (
+    <figure class={scene}>
+      <svg viewBox="0 0 160 132" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <defs>
+          <linearGradient id={scene+'-sheet'} x2=".45" y2="1">
+            <stop stop-color="white"/>
+            <stop offset="1" stop-color="#eae5da"/>
+          </linearGradient>
+          <filter id={scene+'-shadow'} x="-30%" y="-30%" width="160%" height="180%">
+            <feDropShadow dx="0" dy="1" stdDeviation=".65" flood-color="#463726" flood-opacity=".24"/>
+            <feDropShadow dx="1" dy="3" stdDeviation="2" flood-color="#493b2f" flood-opacity=".14"/>
+          </filter>
+        </defs>
+        <ellipse cx="80" cy="114" rx="68" ry="4" fill="#493b2f" opacity=".09" stroke="none"/>
+        <g filter={`url(#${scene}-shadow)`} fill={`url(#${scene}-sheet)`}>
+          {work ? <>
+            <!-- A coffee cup behind the open sketchbook -->
+            <path d="M124 60c25-8 20 20-1 18" stroke-width="5"/>
+            <path d="M124 60c25-8 20 20-1 18" stroke="#fffcf5" stroke-width="2"/>
+            <path d="M84 54q1 24 10 32h25q8-9 9-32Z" class="tint"/>
+            <ellipse cx="106" cy="54" rx="22" ry="4.8"/>
+            <ellipse cx="106" cy="55.5" rx="18" ry="2.8" fill="#886954" stroke="none"/>
+            <path d="M101 43c-8-8 6-10 1-20m9 19c-5-6 6-9 3-15" stroke-width="1.5" fill="none" opacity=".65"/>
+          </> : <>
+            <path d="M115 13a16 16 0 1 0 18 22 20 20 0 0 1-18-22Z" class="tint"/>
+            <path d="M137 14v9m-4.5-4.5h9M94 28v6m-3-3h6M123 56v6m-3-3h6"/>
+            <g transform="rotate(-3 78 103)">
+              <path d="M137 96H26q-7 0-7 8t7 8h111" class="tint" stroke-width="3"/>
+              <path d="M137 98H27q-5 0-5 6t5 6h110q-3-6 0-12Z"/>
+              <path d="M61 102h71m-46 4h46" opacity=".4" stroke-width="1"/>
+              <path d="M36 102v17l5-4 5 4v-17Z" fill="currentColor"/>
+            </g>
+            <path d="M29 80h95q6 0 6 7t-6 7H29q3-6 0-14Z"/>
+            <path d="M28 80h96q7 0 7 7t-7 7H28" fill="none" stroke-width="3"/>
+            <path d="M35 85h63m-64 4h44" opacity=".45" stroke-width="1"/>
+          </>}
+          <!-- The same alarm, moved from the bedside to the work surface. -->
+          <g transform={work ? 'translate(46 53)' : 'translate(61 48)'}>
+            <path d="M-17 17l-5 14h4l9-10m26-4 5 14h-4L9 21M-6-26v-5H6v5" class="tint"/>
+            <circle r="27" class="tint"/>
+            <circle r="22" fill="#fffdf7"/>
+            {[...Array(12)].map((_, i) => <path transform={`rotate(${i*30})`} d="M0-19v2"/>)}
+            <path d={work ? 'M0-13V0l5 9' : 'M0-13V0l-5 9'} stroke-width="2.5" fill="none"/>
+            <circle r="1.8" fill="currentColor"/>
+          </g>
+          {work && <>
+            <path d="M10 111l19-23 90-3 29 23-67 8Z" class="tint"/>
+            <path d="M12 108l18-22q28-6 48 3 17-10 42-6l25 21q-39-3-64 9-26-10-69-5Z"/>
+            <path d="M78 89l3 24m-50-14 11-10 21 4-10 9-22-3 16-4 16-2m-16 2-5-6" fill="none" stroke-width="1.1"/>
+            <path d="M88 92l6-3m-4 7 17-6m-15 10 21-7" opacity=".45"/>
+            <g transform="rotate(-38 126 88)">
+              <rect x="104" y="85" width="46" height="6" rx="1" class="tint"/>
+              <path d="M104 85l-10 3 10 3Zm39 0v6"/>
+            </g>
+          </>}
+        </g>
+      </svg>
+      <figcaption>
+        {work ? <>
+          <h4>At my desk</h4>
+          <p>I often know when I’ll need to switch tasks. Why should I have to stop and reset the alarm each time?</p>
+        </> : <>
+          <h4>At bedtime</h4>
+          <p>I turn the clock around, set the dial for 7:00 and go to sleep. One alarm is enough to wake me up.</p>
+        </>}
+      </figcaption>
+    </figure>
+  ))}
+</div>
+<style>
+  .contexts { display:grid; grid-template-columns:1fr 1fr; gap:4%; margin:1.25rem 0; }
+  figure { margin:0; display:grid; grid-template-columns:clamp(104px,13cqi,146px) 1fr; align-items:start; gap:1rem; }
+  svg { width:100%; display:block; color:#704936; }
+  .desk svg { color:#285d5d; }
+  .tint { fill:#efd5bf; }
+  .desk .tint { fill:#c0dcd6; }
+  h4 { font:400 clamp(1.45rem,2.55cqi,1.85rem)/1.15 var(--font-display); letter-spacing:-.025em; margin:0; }
+  p { font-size:1rem; line-height:1.5; margin:.5rem 0 0; }
+  @container(max-width:840px) {
+    .contexts { grid-template-columns:1fr; gap:1rem; }
+    figure { align-items:center; }
+  }
+  @container(max-width:460px) {
+    figure { grid-template-columns:4.7rem 1fr; gap:.4rem .8rem; }
+    figcaption { display:contents; }
+    p { grid-column:1/-1; margin:0; }
+  }
+</style>

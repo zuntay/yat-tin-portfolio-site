@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import TouchOfTimeStory from '../../components/TouchOfTimeStory.astro';
 import ColdFoamStory from '../../components/ColdFoamStory.astro';
 import thinkingGraphic from '../../assets/spout/thinking-approved.svg?raw';
 import CategoryTag from '../../components/CategoryTag.astro';
@@ -13,17 +14,24 @@ export async function getStaticPaths() {
 const { project, next } = Astro.props;
 const { data } = project;
 const { Content, headings } = await render(project);
-const sections = project.id === 'portable-cold-foam-maker' ? [{slug:'project-timeline',text:'Project timeline'},{slug:'design-and-quality',text:'Design changes'},{slug:'building-confidence',text:'Production checks'},{slug:'outcome',text:'Outcome'}] : project.id === 'smeg-citrus-juicer-spout' ? [{slug:'reframing-the-brief',text:'Design thinking'},{slug:'two-development-routes',text:'Project delivery'},{slug:'outcome',text:'Outcome'},{slug:'project-images',text:'Project images'}] : headings.filter(h => h.depth === 2);
+const isClock = project.id === 'touch-of-time';
+const sections = isClock ? [{slug:'design-thinking',text:'Design thinking'},{slug:'physical-design',text:'Industrial design'},{slug:'outcome',text:'Exhibition'}] : project.id === 'portable-cold-foam-maker' ? [{slug:'project-timeline',text:'Project timeline'},{slug:'design-and-quality',text:'Design changes'},{slug:'building-confidence',text:'Production checks'},{slug:'outcome',text:'Outcome'}] : project.id === 'smeg-citrus-juicer-spout' ? [{slug:'reframing-the-brief',text:'Design thinking'},{slug:'two-development-routes',text:'Project delivery'},{slug:'outcome',text:'Outcome'},{slug:'project-images',text:'Project images'}] : headings.filter(h => h.depth === 2);
 ---
 <Layout title={data.title} description={data.summary} image={data.cover} project>
   <article class="case-study">
     <div class="case-hero"><div class="case-hero-frame"><img {...imageAttributes(data.hero || data.cover)} alt={data.heroAlt || data.coverAlt} style={`object-position: center ${data.heroPosition}`} fetchpriority="high" sizes="100vw" /></div>{data.coverNote && <p class="image-note">{data.coverNote}</p>}</div>
-    <header class="case-title" data-case-title><h1>{data.title}</h1><div class="case-title-details"><p class="case-subtitle">{data.subtitle}</p><div class="case-tags"><CategoryTag id={data.primaryCategory} primary />{data.secondaryCategories.map(id => <CategoryTag id={id} />)}</div><dl class="case-intro-facts">{data.role && <div><dt>My role</dt><dd>{data.role}</dd></div>}{project.id === 'smeg-citrus-juicer-spout' ? <><div><dt>Client</dt><dd>SMEG</dd></div><div><dt>Duration</dt><dd>4 months</dd></div></> : <><div><dt>Project context</dt><dd>{data.context}</dd></div><div><dt>Stage</dt><dd>{data.stage}</dd></div></>}</dl></div></header>
+    <header class="case-title" data-clock-intro={isClock || undefined} data-case-title><h1>{data.title}</h1>{isClock && data.links[0] && <>
+        <a class="clock-award-link" href={data.links[0].url} target="_blank" rel="noopener noreferrer">{data.recognition} <span aria-hidden="true">↗</span></a>
+        <a class="clock-print" href={data.links[0].url} target="_blank" rel="noopener noreferrer" aria-label="View Touch of Time on the official Smart Design Global 2026 finalist list">
+          <img src="/media/touch-of-time/stage.webp" width="960" height="640" alt="Group photograph at the Smart Design Global awards ceremony" />
+          <span>Awards ceremony <span aria-hidden="true">↗</span></span>
+        </a>
+      </>}<div class="case-title-details"><p class="case-subtitle">{data.subtitle}</p><div class="case-tags"><CategoryTag id={data.primaryCategory} primary />{data.secondaryCategories.map(id => <CategoryTag id={id} />)}</div><dl class="case-intro-facts">{data.role && <div><dt>My role</dt><dd>{data.role}</dd></div>}{project.id === 'smeg-citrus-juicer-spout' ? <><div><dt>Client</dt><dd>SMEG</dd></div><div><dt>Duration</dt><dd>4 months</dd></div></> : <><div><dt>Project context</dt><dd>{data.context}</dd></div><div><dt>Stage</dt><dd>{data.stage}</dd></div></>}</dl></div></header>
     <div class="case-layout">
-      <aside class="case-sidebar"><div class="compact-title" aria-hidden="true"><p>{data.title}</p><CategoryTag id={data.primaryCategory} primary /></div><nav aria-label="Case study contents"><a href="#overview" class="is-current">{['smeg-citrus-juicer-spout','portable-cold-foam-maker'].includes(project.id) ? 'Project brief' : 'Overview'}</a>{sections.map(h => <a href={`#${h.slug}`}><span class="case-nav-label">{h.text}</span>{h.slug.startsWith('outcome') && <span class="case-nav-outcome">{data.outcomeBrief}</span>}</a>)}</nav><a class="back-work" href="/#work">← All work</a></aside>
+      <aside class="case-sidebar"><div class="compact-title" aria-hidden="true"><p>{data.title}</p><CategoryTag id={data.primaryCategory} primary /></div><nav aria-label="Case study contents"><a href="#overview" class="is-current">{['smeg-citrus-juicer-spout','portable-cold-foam-maker','touch-of-time'].includes(project.id) ? 'Project brief' : 'Overview'}</a>{sections.map(h => <a href={`#${h.slug}`}><span class="case-nav-label">{h.text}</span>{h.slug.startsWith('outcome') && <span class="case-nav-outcome">{data.outcomeBrief}</span>}</a>)}</nav><a class="back-work" href="/#work">← All work</a></aside>
       <div class="case-body">
-        {project.id !== 'smeg-citrus-juicer-spout' && project.id !== 'portable-cold-foam-maker' && (<section id="overview" class="case-overview" aria-labelledby="overview-title"><h2 id="overview-title" class="sr-only">Project overview</h2><p class="overview-summary">{data.summary}</p><dl class="project-facts">{data.team && <div class="wide-fact"><dt>Team</dt><dd>{data.team}</dd></div>}{data.recognition && <div class="wide-fact"><dt>Recognition</dt><dd>{data.recognition}</dd></div>}</dl>{data.outputs.length > 0 && <div class="project-outputs"><h3>What the project delivers</h3><ul>{data.outputs.map(output => <li>{output}</li>)}</ul></div>}{data.links.length > 0 && <div class="project-links">{data.links.map(link => <a class="text-link" href={link.url} target="_blank" rel="noreferrer">{link.label} ↗</a>)}</div>}</section>)}
-        {project.id === 'portable-cold-foam-maker' ? <ColdFoamStory /> : project.id === 'smeg-citrus-juicer-spout' ? <div class="spout-story prose">
+        {!isClock && project.id !== 'smeg-citrus-juicer-spout' && project.id !== 'portable-cold-foam-maker' && (<section id="overview" class="case-overview" aria-labelledby="overview-title"><h2 id="overview-title" class="sr-only">Project overview</h2><p class="overview-summary">{data.summary}</p><dl class="project-facts">{data.team && <div class="wide-fact"><dt>Team</dt><dd>{data.team}</dd></div>}{data.recognition && <div class="wide-fact"><dt>Recognition</dt><dd>{data.recognition}</dd></div>}</dl>{data.outputs.length > 0 && <div class="project-outputs"><h3>What the project delivers</h3><ul>{data.outputs.map(output => <li>{output}</li>)}</ul></div>}{data.links.length > 0 && <div class="project-links">{data.links.map(link => <a class="text-link" href={link.url} target="_blank" rel="noreferrer">{link.label} ↗</a>)}</div>}</section>)}
+        {isClock ? <TouchOfTimeStory links={data.links} /> : project.id === 'portable-cold-foam-maker' ? <ColdFoamStory /> : project.id === 'smeg-citrus-juicer-spout' ? <div class="spout-story prose">
           <section id="overview" class="spout-statement"><picture class="spout-statement-art" aria-hidden="true"><img src="/images/spout-gallery/removal-animated.webp" alt="" width="724" height="543" /></picture><div class="proposal">
 <header data-reveal-group>
 <span class="pm-heading">Project brief</span>
@@ -200,7 +208,7 @@ const sections = project.id === 'portable-cold-foam-maker' ? [{slug:'project-tim
       comparisonInput.addEventListener('focus', takeControl);
     }
   }
-  const story = document.querySelector('.spout-story, .foam-story');
+  const story = document.querySelector('.spout-story, .foam-story, .clock-story');
   const schedule = document.querySelector('.schedule');
   if (schedule && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
     schedule.classList.add('schedule-prepared');

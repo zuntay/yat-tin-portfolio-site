@@ -1,0 +1,259 @@
+---
+import ClockRationale from './ClockRationale.astro';
+
+const frames = [
+  ['5:01', 'Set a finish time', 'select-marker', 'A finger pressing the first marker clockwise from twelve', 'I want to finish sketching by 5:05. I press where the minute hand will be at five past. The button lights up white.'],
+  ['5:05', 'Start the review', 'first-alert', 'The minute hand points to the glowing marker at one', 'When the minute hand reaches the button, it changes colour and a chime sounds. I start reviewing the sketch.'],
+  ['5:08', 'See what’s next', 'first-cleared', 'The first light is off and the later reminders are still white', 'The chime stops on its own. The button for my 5:20 break is still lit.'],
+  ['5:20', 'Take a break', 'lit-marker', 'The minute hand reaches the illuminated marker at four', 'At twenty past, the minute hand reaches the button I chose for my break. The clock chimes again.'],
+  ['5:20', 'Quiet the clock', 'stop-alert', 'A fingertip presses the wide panel on top of the clock', 'This time I tap the top panel to stop the sound. I can reach it without picking up the clock.'],
+  ['5:20', 'Keep the later reminders', 'remaining', 'The light at four is off while the remaining markers stay white', 'Only the reminder I just heard clears. The buttons for 5:30 and 5:50 stay lit, ready for when I get back.'],
+];
+const silhouettes = ['press','angled','angled','angled','silence','front'];
+// Outlines follow the supplied renders in a 480 × 270 frame.
+const angled = 'M150 68 Q150 54 164 54 L181 53 L183 51 L194 51 L196 49 L279 49 L283 51 L302 51 Q315 51 315 66 L320 199 Q320 213 309 213 L289 215 Q289 221 278 216 L211 222 Q209 229 199 223 L180 223 Q174 223 157 212 Q151 209 151 201 Z';
+const front = 'M164 72 Q164 55 178 55 H193 V53 H288 V55 H305 Q319 55 319 70 V202 Q319 216 307 216 L289 217 Q287 225 278 217 H207 Q205 225 196 217 H177 Q164 217 164 202 Z';
+const masks = {
+  angled, front,
+  press: angled + ' M272 68 Q279 67 292 71 L333 77 Q377 90 381 87 Q404 70 415 80 Q423 77 448 92 L480 111 V189 Q439 202 394 188 L355 177 L330 163 Q324 158 332 155 Q329 147 351 147 Q342 125 344 109 L319 100 Q273 90 272 68 Z',
+  silence: front + ' M263 47 L311 14 L344 0 H480 V24 Q473 32 460 34 Q437 55 418 57 L400 68 Q412 86 398 83 L376 83 Q381 113 359 92 Q342 92 343 82 L328 57 Q326 52 337 30 L319 33 Q288 55 266 53 Z',
+};
+---
+<div class="thinking">
+  <ClockRationale />
+  <section class="sequence" aria-labelledby="study-title">
+    <span class="label">Interaction logic</span>
+    <h3 id="study-title">From sketch to break</h3>
+    <p>I’ve set a break for 5:20. Now I want a reminder to review my sketch at 5:05. The buttons are five minutes apart. I can set reminders in any order or press a lit button again to cancel just that one.</p>
+    <div class="runway">
+      <div class="player" data-clock-study>
+        <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+          <defs>
+            {Object.entries(masks).map(([id,d]) => (
+              <clipPath id={'clock-'+id} clipPathUnits="objectBoundingBox">
+                <path transform="scale(0.0020833333 0.0037037037)" d={d} />
+              </clipPath>
+            ))}
+          </defs>
+        </svg>
+        <ol id="clock-scenes">
+          {frames.map(([time,title,image,alt,detail],i) => (
+            <li>
+              <div class="render"><img style={`clip-path:url(#clock-${silhouettes[i]})`} src={'/media/touch-of-time/'+image+'.webp'} width="960" height="540" loading="lazy" alt={alt} /></div>
+              <div class="caption">
+                <div class="time">{time}</div>
+                <h4>{title}</h4>
+                <p>{detail}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div class="controls" role="group" aria-label="Interaction timeline">
+          <div class="track">
+            {frames.map(([time,title],i) => (
+              <button type="button" aria-controls="clock-scenes" aria-label={`Step ${i+1} of ${frames.length}, ${time}, ${title}`}>
+                <span class="rail"><span></span></span>
+                <span class="number">0{i+1}</span>
+                <span class="name">{title}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<script>
+  const player = document.querySelector<HTMLElement>('[data-clock-study]');
+  if (player) {
+    const scenes = player.querySelectorAll('li');
+    const track = player.querySelector<HTMLElement>('.track')!;
+    const steps = track.querySelectorAll('button');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const runway = player.parentElement!;
+    let pinTop = 0;
+    let distance = 0;
+    let resumeTimer = 0;
+    let lastOffset = 0;
+    let visible = false;
+    let index = 0;
+
+    // Scrolling and playback share one position, measured in scenes.
+    const sceneDuration = 4000;
+    let position = 0;
+    let frame = 0;
+    let tick = 0;
+
+    function showPosition(value: number, autoplay = false) {
+      position = value;
+      const next = Math.min(scenes.length - 1, Math.floor(value));
+      if (index !== next) select(next, autoplay ? 1 : Math.sign(next - index));
+      track.style.setProperty('--fraction', String(value - next));
+    }
+
+    function advance(now: number) {
+      const elapsed = Math.max(0, now - tick);
+      tick = now;
+      showPosition((position + elapsed / sceneDuration) % scenes.length, true);
+      frame = requestAnimationFrame(advance);
+    }
+
+    function syncPlayback() {
+      cancelAnimationFrame(frame);
+      if (!visible || document.hidden || reduced.matches || resumeTimer) return;
+      tick = performance.now();
+      frame = requestAnimationFrame(advance);
+    }
+
+    function resumeAfterScroll() {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(resumeTimer);
+      resumeTimer = window.setTimeout(() => {
+        resumeTimer = 0;
+        syncPlayback();
+      }, 250);
+    }
+
+    function select(next: number, direction = Math.sign(next - index)) {
+      if (next !== index && !reduced.matches) {
+        const motion = { duration: 470, easing: 'cubic-bezier(.22,.7,.23,1)' };
+        for (const scene of scenes) scene.getAnimations().forEach(a => a.cancel());
+        scenes[index].animate([
+          { transform: 'translateX(0)', opacity: 1 },
+          { transform: `translateX(${-100 * direction}%)`, opacity: 0 }
+        ], motion);
+        scenes[next].animate([
+          { transform: `translateX(${100 * direction}%)`, opacity: .25 },
+          { transform: 'translateX(0)', opacity: 1 }
+        ], motion);
+      }
+      index = next;
+      scenes.forEach((scene,i) => {
+        scene.setAttribute('aria-hidden', String(i !== index));
+        steps[i].setAttribute('aria-current', i === index ? 'step' : 'false');
+        steps[i].classList.toggle('past', i < index);
+      });
+    }
+
+    // Each scene occupies an equal part of the sticky element’s scroll range.
+    function updatePosition() {
+      if (!distance) return;
+      const offset = pinTop - runway.getBoundingClientRect().top;
+      const clamped = Math.max(0, Math.min(distance, offset));
+      if (clamped === lastOffset) return;
+      lastOffset = clamped;
+      resumeAfterScroll();
+      showPosition(clamped / distance * scenes.length);
+    }
+
+    function measure() {
+      pinTop = Math.round((window.innerHeight - player!.offsetHeight) / 2);
+      const canPin = pinTop >= 36;
+      distance = canPin ? scenes.length * Math.round(Math.max(120, window.innerHeight * .24)) : 0;
+      runway.style.setProperty('--pin-top', pinTop + 'px');
+      runway.style.setProperty('--travel', distance + 'px');
+      runway.classList.toggle('pinned', canPin);
+      updatePosition();
+    }
+
+    function seek(next: number) {
+      if (next < 0 || next >= scenes.length) return;
+      if (distance) {
+        const start = runway.getBoundingClientRect().top - pinTop;
+        window.scrollBy({ top: start + next * distance / scenes.length + 1, behavior: 'instant' });
+      }
+      showPosition(next);
+      resumeAfterScroll();
+    }
+
+    steps.forEach((button,i) => button.addEventListener('click', () => seek(i)));
+    window.addEventListener('scroll', updatePosition, { passive:true });
+    window.addEventListener('resize', measure);
+    new ResizeObserver(measure).observe(player);
+
+    const stage = player.querySelector('ol')!;
+    let startX = 0;
+    stage.addEventListener('pointerdown', event => {
+      startX = event.clientX;
+      stage.setPointerCapture(event.pointerId);
+    });
+    stage.addEventListener('pointerup', event => {
+      const delta = startX - event.clientX;
+      if (Math.abs(delta) > 40) seek(index + Math.sign(delta));
+    });
+    new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= .45;
+      syncPlayback();
+    }, { threshold: .45 }).observe(player);
+    document.addEventListener('visibilitychange', syncPlayback);
+    reduced.addEventListener('change', syncPlayback);
+    select(0);
+    syncPlayback();
+    player.classList.add('ready');
+    measure();
+  }
+</script>
+<style>
+  .thinking { container-type:inline-size; }
+  img { width:100%; display:block; object-fit:cover; }
+  .label,.time { color:#1a6670; font:700 .75rem/1.45 var(--font-body); letter-spacing:.09em; text-transform:uppercase; }
+  h3,h4,p { margin:0; }
+  h3 { font:400 clamp(1.8rem,4cqi,3rem)/1.08 var(--font-display); letter-spacing:-.03em; margin:.35rem 0 .65rem; text-wrap:balance; }
+  p { font-size:1rem; line-height:1.55; max-width:65ch; }
+  p + p { margin-top:.9rem; }
+  .sequence { margin-top:clamp(1.8rem,3.5cqi,3rem); }
+  .runway { margin-top:.6rem; }
+  .pinned::after { content:''; display:block; height:var(--travel); }
+  .pinned .player { position:sticky; top:var(--pin-top); }
+  ol { list-style:none; padding:0; margin:0; display:grid; gap:2rem; }
+  .sequence ol > li { margin:0; display:grid; grid-template-columns:62% 1fr; gap:4%; align-items:center; }
+  li img { height:auto; aspect-ratio:16/9; }
+  .time { font:500 clamp(1.8rem,4cqi,3rem)/1 var(--font-display); font-variant-numeric:tabular-nums; margin-bottom:.75rem; }
+  h4 { font:400 clamp(1.4rem,2.8cqi,2rem)/1.12 var(--font-display); margin-bottom:.6rem; }
+  li p { font-size:.97rem; max-width:38ch; }
+  .ready ol { gap:0; overflow:hidden; touch-action:pan-y pinch-zoom; }
+  .ready li { grid-area:1/1; opacity:0; pointer-events:none; }
+  .ready li[aria-hidden=false] { opacity:1; pointer-events:auto; }
+  .render { position:relative; isolation:isolate; pointer-events:none; }
+  .render img {
+    filter: saturate(.65) brightness(1.095) contrast(.94);
+    mask-image:linear-gradient(to right,black 80%,transparent 100%);
+  }
+  li:nth-child(5) img {
+    mask-image:linear-gradient(to bottom,transparent,black 14%),linear-gradient(to right,black 88%,transparent);
+    mask-composite:intersect;
+  }
+  .render::before, .render::after {
+    content:''; position:absolute; z-index:-1; left:50%; top:82%;
+    transform:translate(-50%,-50%); border-radius:50%;
+    background:radial-gradient(ellipse,#463a302e,transparent 70%);
+    width:55%; height:11%; filter:blur(5px);
+  }
+  .render::after { width:37%; height:4%; background:radial-gradient(ellipse,#453d3659,transparent 72%); filter:blur(2px); }
+  li:nth-child(n+5) .render::before, li:nth-child(n+5) .render::after { top:81%; }
+  .controls { display:none; }
+  .ready .controls { display:block; margin-top:1rem; }
+  .track { display:grid; flex:1; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.55rem; }
+  button { border:0; background:none; color:#646969; padding:0; cursor:pointer; min-height:44px; font:600 .82rem/1.3 var(--font-body); }
+  .track button { display:flex; flex-direction:column; align-items:stretch; text-align:left; padding:.5rem 0; }
+  .rail { height:8px; border-radius:5px; margin-bottom:.6rem; background:#dadbd6; overflow:hidden; }
+  .rail span { display:block; height:100%; background:#1a6670; transform:scaleX(0); transform-origin:left; }
+  .past .rail span { transform:none; opacity:.45; }
+  [aria-current=step] .rail { background:#a6c6c6; outline:1px solid #1a6670; outline-offset:2px; }
+  [aria-current=step] .rail span { transform:scaleX(var(--fraction,0)); }
+
+  button[aria-current=step], button:hover { color:#135f69; }
+  .number { display:none; }
+  @container(max-width:800px) {
+    .number { display:block; text-align:center; }
+    .name { display:none; }
+    .track { gap:.42rem; }
+    [aria-current=step] .number { font-weight:800; text-decoration:underline; text-underline-offset:3px; }
+  }
+  @container(max-width:650px) {
+    .sequence ol > li { grid-template-columns:1fr; gap:1rem; align-content:start; }
+    .time { font-size:1.55rem; margin-bottom:.35rem; }
+    li p { font-size:.94rem; }
+  }
+
+</style>
