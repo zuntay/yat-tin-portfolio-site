@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tin Lee · Portfolio Release"
+  short_description: "Check Astro changes and verify Vercel releases"
+  default_prompt: "Use $portfolio-release to clean and test the portfolio, then publish to GitHub and Vercel."

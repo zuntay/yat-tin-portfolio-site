@@ -1,0 +1,30 @@
+---
+name: portfolio-design
+description: Use for Tin Lee portfolio case studies, project cards, artwork, responsive layout and interactive demonstrations. For release-only work use portfolio-release.
+---
+
+# Design and storytelling
+
+## Start with the evidence
+
+**Do** identify the project's core value, the approved reference and what must stay unchanged. Compare the current page with the original at the same scale. Check content/projects, public assets, earlier Git versions and available owner-provided Wix media, CAD, boards or Figma frames. Ask for a missing critical reference if the mechanism cannot be verified.
+
+**Don't** treat an earlier generated render as proof of design. Never invent parts, dimensions, user research, production status, awards or individual credit. Keep team attribution accurate. Treat screenshot annotations as instructions about the marked area only.
+
+## Build the page
+
+- **Do** edit content/projects/*.md against src/content.config.ts. Follow src/pages/projects/[id].astro, src/components/ConceptStory.astro and existing project components. Use src/styles/tokens.css and global.css. Keep the shared title, subtitle, categories, facts, gutters and navigation. Keep each project's own palette.
+- **Do** use SMEG as the hero reference. The image alone spans 100vw behind the header at the shared 85svh height. The title below starts slightly soft and sharpens on scroll. Preserve portrait sources and the hidden picture source rule for narrow Safari. Keep entire illustration boards visible. Check focal points at both extremes.
+- **Don't** add hero labels, custom page heights or a second introduction. Choose a strong legible card crop separately. Keep section 01 short enough to reach the main demonstration quickly. Put the strongest evidence early. Use concise first-person copy about decisions and outcomes. Omit redundant captions and generation labels.
+- **Do** give each view a purpose. Show annotated drawings large with a full-resolution option. Use transparent cutouts for isolated studies where appropriate. Preserve realistic materials, contact shadows, scale, perspective and camera angle. Check hands and distant objects as well as the product.
+- **Don't** repeat the same shot, paste a white rectangle onto a dark page, cover critical details with text or use unrelated branding as a transition.
+
+## Artwork and motion
+
+Use the imagegen skill for requested image edits or missing renders. Keep the original and review the candidate side by side at full size. For local fixes inspect the untouched areas too. Reject a changed silhouette, joint, reflection geometry or interface. Use the PDF skill to inspect supplied boards and the Figma skill for linked frames when available. Use Three.js with approved geometry for real 3D contact. Avoid simulating mechanical movement by distorting a still.
+
+**Do** make comparisons demonstrate themselves on entering view. Reuse src/scripts/study-playback.ts for tabs with a visible counter, progress and pause control. It starts at 25% visibility. SeatTrials uses four seconds per view and LINEFORM sphere studies use 2.4 seconds. ClockThinking and pen-table use a 45% trigger and four-second steps. Keep manual selection, keyboard access, touch and reduced-motion alternatives. Pause offscreen and on hidden tabs, resume from the same position and honour manual pause.
+
+**Don't** require a click to discover the second state, trap scrolling or force autoplay when reduced motion is requested. Check the first change, return scroll, tab switch and manual pause in a browser.
+
+Consult [project details](references/projects.md) for the project being edited. Follow portfolio-release for final checks.

@@ -13,11 +13,11 @@ for (const project of await fs.readdir(root, { withFileTypes: true })) {
     const outDir = path.resolve('public/images/optimized', project.name);
     await fs.mkdir(outDir, { recursive: true });
     const variants = [];
+    const srcTime = (await fs.stat(source)).mtimeMs;
     const widths = [...new Set([Math.min(800, meta.width), Math.min(1600, meta.width)])];
     for (const width of widths) {
       const filename = `${stem}-${width}.webp`;
       const output = path.join(outDir, filename);
-      const srcTime = (await fs.stat(source)).mtimeMs;
       const outTime = await fs.stat(output).then(s => s.mtimeMs).catch(() => 0);
       if (srcTime > outTime) await sharp(source).resize({ width, withoutEnlargement: true }).webp({ quality: 86 }).toFile(output);
       variants.push({ src: `/images/optimized/${project.name}/${filename}`, width });

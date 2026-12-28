@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tin Lee · Portfolio Design"
+  short_description: "Preserve product details, layout and motion"
+  default_prompt: "Use $portfolio-design to update a Tin Lee case study and verify it against the original design."

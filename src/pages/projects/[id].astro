@@ -17,6 +17,9 @@ export async function getStaticPaths() {
 const { project, next } = Astro.props;
 const { data } = project;
 const { Content, headings } = await render(project);
+const heroSource = data.hero || data.cover;
+const hero = imageAttributes(heroSource);
+const softenReflection = heroSource === '/images/projects/cold-foam-maker/orange-studio.png' && !data.portraitHero;
 const HeroFrame = data.portraitHero ? 'picture' : 'div';
 const isBoard = ['rooted', 'commute-companion'].includes(project.id);
 const isPen = project.id === 'lineform';
@@ -36,12 +39,17 @@ const sections = isPen ? [
 <Layout title={data.title} description={data.summary} image={data.cover} project>
   <article class="case-study" data-lineform={isPen || undefined} data-concept={data.studies ? project.id : undefined}>
     <div class="case-hero">
-      <HeroFrame class="case-hero-frame" data-board={isBoard ? project.id : undefined}>
+      <HeroFrame
+        class="case-hero-frame"
+        data-board={isBoard ? project.id : undefined}
+        data-foam-photo={softenReflection || undefined}
+        style={softenReflection ? `--foam-photo: url("${hero.src}")` : undefined}
+      >
         {data.portraitHero && (
           <source media="(max-aspect-ratio: 4/5)" srcset={imageAttributes(data.portraitHero).srcset} sizes="100vw" />
         )}
         <img
-          {...imageAttributes(data.hero || data.cover)}
+          {...hero}
           alt={data.heroAlt || data.coverAlt}
           style={`object-position: center ${data.heroPosition}`}
           fetchpriority="high"

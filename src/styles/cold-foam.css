@@ -14,14 +14,12 @@
 .foam-section figure img { width:100%; border-radius:var(--radius-image); }
 /* Match the original photograph's cover crop so the softening follows the
    wrist and the narrow overhead reflection as the viewport changes. */
-.case-study:has(.foam-story) .case-hero-frame {
+.case-hero-frame[data-foam-photo] {
   position: relative;
   --focus-x: 50%;
 }
-.case-study:has(.foam-story) .case-hero img {
-  object-position: var(--focus-x) center !important;
-}
-.case-study:has(.foam-story) .case-hero-frame::after {
+.case-hero-frame[data-foam-photo] img { object-position: var(--focus-x) center !important; }
+.case-hero-frame[data-foam-photo]::after {
   content: "";
   position: absolute;
   pointer-events: none;
@@ -30,7 +28,7 @@
   left: var(--focus-x);
   top: 50%;
   transform: translate(calc(-1 * var(--focus-x)), -50%);
-  background: url(/images/optimized/cold-foam-maker/orange-studio-1600.webp) center / cover;
+  background: var(--foam-photo) center / cover;
   filter: blur(1.35px);
   mask-image:
     radial-gradient(ellipse 10% 12% at 2% 5%, black 65%, transparent),
@@ -40,7 +38,7 @@
     radial-gradient(ellipse 8% 2% at 56% 22%, black 60%, transparent);
 }
 @media (max-width: 700px) {
-  .case-study:has(.foam-story) .case-hero-frame { --focus-x: 62%; }
+  .case-hero-frame[data-foam-photo] { --focus-x: 62%; }
 }
 @media (max-width: 800px) {
   body:has(.foam-story) .flower-widget { width: 44px; left: 2px; }
