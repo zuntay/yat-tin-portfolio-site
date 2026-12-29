@@ -66,11 +66,8 @@ const sections = isCommute ? [
           alt={data.heroAlt || data.coverAlt}
           style={`object-position: center ${data.heroPosition}`}
           fetchpriority="high"
-          sizes="100vw"
+          sizes={isCommute ? "max(100vw, 170svh)" : "100vw"}
         />
-        {isCommute && (
-          <img class="ride-screen" src="/images/projects/commute-companion/ride.png" alt="Route 422 in progress with eight stops to UTS Tower." width="390" height="844" fetchpriority="high" />
-        )}
       </HeroFrame>
       {isRooted && <div class="rooted-monitor" aria-hidden="true">
         <video data-rooted-video muted playsinline loop preload="none" poster={imageAttributes('/images/projects/rooted/morning.png').src} src="/media/rooted/morning.mp4"></video>

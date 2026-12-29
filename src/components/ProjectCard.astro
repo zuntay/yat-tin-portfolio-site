@@ -14,13 +14,13 @@ const award = id === 'message-bento'
     : null;
 ---
 <article id={`project-${id}`} class="project-card" data-project-card data-categories={memberships(data).join(' ')} data-recognised={Boolean(data.recognition) ? 'true' : 'false'}>
-  <a class:list={["project-cover", { "spout-cover": id === "smeg-citrus-juicer-spout" }]} href={`/projects/${id}/`} aria-label={`View ${data.title}`}>
+  <a
+    class:list={["project-cover", { "extended-cover": data.cardScene }]}
+    style={data.cardScene ? `--scene: url(${data.cardScene})` : undefined}
+    href={`/projects/${id}/`}
+    aria-label={`View ${data.title}`}
+  >
     <img {...imageAttributes(data.cover)} alt={data.coverAlt} style={`object-position: ${data.thumbnailPosition} center`} loading="lazy" decoding="async" sizes="(max-width: 550px) calc(100vw - 40px), (max-width: 1000px) 45vw, 26vw" />
-    {id === 'commute-companion' && (
-      <span class="commute-alert">
-        <img src="/images/projects/commute-companion/early.png" width="390" height="844" alt="" loading="lazy" />
-      </span>
-    )}
   </a>
   <div class="card-copy">
     <div class="card-heading"><h3><a href={`/projects/${id}/`}>{id === 'smeg-citrus-juicer-spout' ? 'Citrus Juicer Spout' : data.title}</a></h3></div>

@@ -64,7 +64,7 @@ test('case-study hero is a non-clickable full-width image with a valid focal pos
   const html=fs.readFileSync(`dist/projects/${route}/index.html`,'utf8');
   const hero=html.match(/<div class="case-hero">([\s\S]*?)<header class="case-title"/)[1];
   assert.doesNotMatch(hero,/<a\b/);assert.match(hero,/class="case-hero-frame"/);
-  assert.match(hero,/sizes="100vw"/);assert.doesNotMatch(hero,/undefined/);
+  assert.ok(hero.includes(route === 'commute-companion' ? 'sizes="max(100vw, 170svh)"' : 'sizes="100vw"'));assert.doesNotMatch(hero,/undefined/);
   assert.match(hero,/object-position: center (top|center|bottom)/);
  }
 });
@@ -77,12 +77,12 @@ test('Commute Companion keeps the team film, direct fallback and playable protot
   assert.match(page, /href="https:\/\/www\.figma\.com\/proto\//);
 });
 
-test('Commute Companion pairs distinct bus stills with the original app screens', () => {
+test('Commute Companion shows the route on the phone in both bus scenes', () => {
   const card = home.match(/<article id="project-commute-companion"[\s\S]*?<\/article>/)[0];
   const page = fs.readFileSync('dist/projects/commute-companion/index.html', 'utf8');
   const hero = page.split('<header class="case-title"')[0];
   assert.match(card, /window-seat-\d+\.webp/);
-  assert.match(card, /commute-companion\/early\.png/);
+  assert.doesNotMatch(card, /commute-alert/);
   assert.match(hero, /on-the-bus-\d+\.webp/);
-  assert.match(hero, /commute-companion\/ride\.png/);
+  assert.equal(hero.split('class="case-hero-frame"').at(-1).match(/<img\b/g).length, 1);
 });

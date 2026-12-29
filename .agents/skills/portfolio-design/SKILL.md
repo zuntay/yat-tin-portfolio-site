@@ -23,6 +23,16 @@ Lead with the person and the problem. Show the first step, the choice and its co
 - **Do** give each view a purpose. Show annotated drawings large with a full-resolution option. Use transparent cutouts for isolated studies where appropriate. Preserve realistic materials, contact shadows, scale, perspective and camera angle. Check hands and distant objects as well as the product.
 - **Don't** repeat the same shot, paste a white rectangle onto a dark page, cover critical details with text or use unrelated branding as a transition.
 
+## Project cards
+
+**Do** use Touch of Time as the reference for the shared glass panel in `src/styles/home.css`. Keep its translucent gradients, 6px backdrop blur and 1.1 saturation. Check contrast over the actual scene and keep the main subject visible above the text.
+
+**Do** fill the entire card with one continuous scene. Use the original `cover` alone when it fills the card. For shorter images, use imagegen to extend the surroundings downward. Store the portrait WebP under `public/media/card-scenes/` and set `cardScene` beside `cover` in the project Markdown. Keep the original subject above the extension. Match perspective, texture, light and shadows. Blend only the join and scale both layers together on hover and keyboard focus.
+
+**Don't** fill the lower half with solid colour, stretched strips or a blurred copy. Avoid per-project panel opacity overrides, duplicate subjects, floating app screens and changes to the original design.
+
+**Check** the built gallery at 1500, 930, 390 and 320 pixels in Chromium and WebKit. Inspect the join, lower corners, text legibility and subject crop at rest, on hover and with keyboard focus. Confirm the extended image loads and reaches the bottom of the tallest card.
+
 On competition cards, pair the logo with readable text giving the competition, year, result and any verified finalist and entry counts.
 
 Keep homepage filters broad. Group UX research under UX Design. Retain precise professional terms such as UX research, usability testing and interface design within relevant project pages when supported by the work. Name the method and connect it to a decision. Distinguish planned studies from completed work.

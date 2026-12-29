@@ -11,10 +11,11 @@ context: "UTS · Advanced Interaction Design"
 role: "Journey mapping, interaction design and usability testing"
 stage: "High-fidelity mobile prototype"
 hero: "/images/projects/commute-companion/on-the-bus.png"
-heroAlt: "A student wearing headphones holds her phone by the bus window."
+heroAlt: "A rider checks Route 422 on her phone. Eight stops remain to UTS Tower."
 cover: "/images/projects/commute-companion/window-seat.png"
+cardScene: "/media/card-scenes/commute-companion.webp"
 thumbnailPosition: "center"
-coverAlt: "A student looks out the bus window as Commute Companion signals three stops to go."
+coverAlt: "A passenger wearing headphones gazes out the bus window while holding her phone with the Route 422 map visible."
 links: [{"label":"Watch on YouTube","url":"https://www.youtube.com/watch?v=k5cV6PN4F0s"}, {"label": "View Figma prototype", "url": "https://www.figma.com/proto/AO4x7AnDOHyQGUADbX5ZcV/AID-%E2%80%93-Commute-Companion-Mid-fi-AI-draft?node-id=986-1357&p=f&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=987%3A4808&show-proto-sidebar=1"}]
 draft: false
 ---

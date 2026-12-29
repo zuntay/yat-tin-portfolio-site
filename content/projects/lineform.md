@@ -14,6 +14,7 @@ role: "Industrial design"
 hero: "/images/projects/lineform/hero-notebook.webp"
 heroAlt: "A hand holds LINEFORM loosely above an unfinished line of notes in an open sketchbook."
 cover: "/images/projects/lineform/01-hero-hand.png"
+cardScene: "/media/card-scenes/lineform.webp"
 coverAlt: "A white, faceted pen hanging loosely between the fingers, its tip just above the page."
 links: [{"label": "View concept board", "url": "/images/projects/lineform/lineform-concept-board.pdf"}]
 draft: false
