@@ -1,6 +1,7 @@
 ---
 title: "Portable Cold Foam Maker"
 subtitle: "From project intervention to in-house mass production in 2½ months."
+cardDescription: "We won the full production contract worth over A$400,000."
 summary: "I led the move to in-house manufacturing, screening defects in supplier parts while preparing the tooling, quality checks and production line."
 outcomeBrief: "Contract worth over A$400,000."
 order: 7

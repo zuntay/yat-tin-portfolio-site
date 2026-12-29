@@ -8,12 +8,17 @@ const cards = [...home.matchAll(/<article\b[^>]*class="project-card"[^>]*data-ca
 
 test('public categories preserve the supplied membership contract', () => {
   assert.equal(cards.length, 11);
-  for (const [id, expected] of Object.entries({ 'interaction-design':7, 'ux-ui':3, 'ux-research':1, 'industrial-design':8, dfm:2, 'project-management':2 })) {
+  for (const [id, expected] of Object.entries({ 'interaction-design':7, 'ux-ui':3, 'industrial-design':8, dfm:2, 'project-management':2 })) {
     assert.equal(cards.filter(ids => ids.includes(id)).length, expected, id);
   }
   const menu = home.match(/<nav class="category-filters"[\s\S]*?<\/nav>/)[0];
   assert.deepEqual([...menu.matchAll(/data-filter="([^"]*)"/g)].map(m => m[1]),
-    ['', 'awarded', 'industrial-design', 'interaction-design', 'ux-research', 'ux-ui', 'dfm', 'project-management']);
+    ['', 'awarded', 'industrial-design', 'interaction-design', 'ux-ui', 'dfm', 'project-management']);
+  assert.match(menu, /data-keyword-destination="ux-ui">UX design<\/span>/);
+  assert.doesNotMatch(home, /UX\/UI design/i);
+  assert.doesNotMatch(home, /ux-research|UX research/i);
+  const commute = fs.readFileSync('dist/projects/commute-companion/index.html', 'utf8');
+  assert.match(commute, /UX research/i);
   const recognition = [...home.matchAll(/data-project-card data-categories="[^"]+" data-recognised="(true|false)"/g)].map(match => match[1]);
   assert.deepEqual(recognition, ['true', 'true', ...Array(9).fill('false')]);
   assert.match(home, /data-filter-empty hidden/);
@@ -42,7 +47,7 @@ test('flower never chooses current page and handles empty/deduplicated routes', 
 
 test('each statement keyword links to its category and has a matching landing label', () => {
   const keywords = [...home.matchAll(/data-home-keyword="([^"]+)" href="([^"]+)"/g)];
-  assert.equal(keywords.length, 7);
+  assert.equal(keywords.length, 6);
   assert.doesNotMatch(home, /home-entrance|data-ink-fill|data-fabric-canvas/);
   for (const [, id, href] of keywords) {
     assert.equal(href, id === 'work' ? '/#work' : `/?category=${id}#work`);
@@ -62,4 +67,22 @@ test('case-study hero is a non-clickable full-width image with a valid focal pos
   assert.match(hero,/sizes="100vw"/);assert.doesNotMatch(hero,/undefined/);
   assert.match(hero,/object-position: center (top|center|bottom)/);
  }
+});
+
+test('Commute Companion keeps the team film, direct fallback and playable prototype', () => {
+  const page = fs.readFileSync('dist/projects/commute-companion/index.html', 'utf8');
+  const film = page.match(/<iframe[^>]+data-film="([^"]+)"/);
+  assert.ok(film);
+  assert.ok(page.includes('https://www.youtube.com/watch?v=' + film[1]));
+  assert.match(page, /href="https:\/\/www\.figma\.com\/proto\//);
+});
+
+test('Commute Companion pairs distinct bus stills with the original app screens', () => {
+  const card = home.match(/<article id="project-commute-companion"[\s\S]*?<\/article>/)[0];
+  const page = fs.readFileSync('dist/projects/commute-companion/index.html', 'utf8');
+  const hero = page.split('<header class="case-title"')[0];
+  assert.match(card, /window-seat-\d+\.webp/);
+  assert.match(card, /commute-companion\/early\.png/);
+  assert.match(hero, /on-the-bus-\d+\.webp/);
+  assert.match(hero, /commute-companion\/ride\.png/);
 });

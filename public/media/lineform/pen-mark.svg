@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 112" fill="#1b1b1b">
+  <title>LINEFORM</title>
+  <!-- Side profile from the 155 mm pen drawing. -->
+  <path d="M2 24 37 13H309L313 17V31L309 35H37Z M32 24 45 21H305V26H45Z" fill-rule="evenodd"/>
+  <path d="M318 17 334 18Q338 18 338 24T334 30L318 31Z"/>
+  <circle cx="51" cy="39" r="8"/>
+  <circle cx="110" cy="10" r="9"/>
+  <circle cx="170" cy="22" r="10" stroke="white" stroke-width="4"/>
+  <circle cx="222" cy="10" r="8"/>
+  <circle cx="271" cy="40" r="11"/>
+  <g fill="none" stroke="#1b1b1b" stroke-width="5" stroke-linecap="square">
+    <path d="M6 66V107H31 M47 66V107 M66 107V66L96 107V66 M142 66H115V107H142 M115 86H138 M160 107V66H187 M160 86H183"/>
+    <ellipse cx="217" cy="86.5" rx="18.5" ry="21.5"/>
+    <path d="M253 107V66H269C287 66 287 89 269 89H253 M267 89L282 107 M298 107V66L316 104L334 66V107"/>
+  </g>
+</svg>

@@ -13,10 +13,9 @@ const paragraphs = [
     { id: 'industrial-design', text: 'industrial design', after: ' and ' },
     { id: 'interaction-design', text: 'interaction design', after: '.' },
   ] },
-  { before: 'I use ', keywords: [
-    { id: 'ux-research', text: 'UX research', after: ' to understand how people use things, then turn what I learn into thoughtful ' },
-    { id: 'ux-ui', text: 'UX/UI design', after: ' and physical prototypes—including ' },
-    { id: 'awarded', text: 'awarded', after: ' concepts.' },
+  { before: 'In my ', keywords: [
+    { id: 'ux-ui', text: 'UX design', after: ' work, I turn what I learn from interviews into prototypes that fit everyday routines. Two of my product concepts were finalists for design ' },
+    { id: 'awarded', text: 'awards', after: '.' },
   ] },
   { before: 'Through ', keywords: [
     { id: 'dfm', text: 'design for manufacturing', after: ' and ' },
@@ -48,7 +47,7 @@ const categoryLink = (id: string) => `/?category=${id}#work`;
         <nav class="category-filters" aria-label="Filter projects">
           <div class="home-filter-utilities">
             <a href="/#work" data-filter="" style="--filter-color: #738e9a"><span class="filter-label"><span>all works</span></span></a>
-            <a href={categoryLink('awarded')} data-filter="awarded" style="--filter-color: #d7ad58" title="Award recognition, including finalists"><span class="filter-label"><span data-keyword-destination="awarded">awarded</span></span></a>
+            <a href={categoryLink('awarded')} data-filter="awarded" style="--filter-color: #d7ad58" title="Award recognition, including finalists"><span class="filter-label"><span data-keyword-destination="awarded">awards</span></span></a>
           </div>
           {disciplines.filter(({ id }) => !['work', 'awarded'].includes(id)).map(({ id, text }) => {
             const category = registry.categories.find(category => category.id === id)!;

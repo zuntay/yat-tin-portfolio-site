@@ -1,0 +1,205 @@
+---
+import { imageAttributes } from '../../scripts/responsive-images.mjs';
+const base = '/images/projects/commute-companion/';
+const asset = (name:string) => base + name + '.png';
+const screens = [
+  ['choose-route', 'Which bus?', 'The 440 and 422 both arrive at 8:46. I put walking time beside each route and highlighted the selection.'],
+  ['saved-dashboard', 'The next morning', 'I put the next departure above the map so regular riders could skip setup.'],
+];
+const tasks = [
+  ['Set up', 'daily', 'Check the saved week', 'Students could set their class times. In role-play, we struggled to verify the saved days, so we added a weekday summary.'],
+  ['Board', 'delay', 'Spot a delay', 'My participant only noticed the delay after I pointed it out. We labelled each arrival time. Even six minutes late, the 422 still arrives first.'],
+  ['Ride', 'finished', 'Walk the last 300 metres', 'Students understood the final alert. After the ride, the map shows the four-minute walk to class.'],
+];
+const stages = [
+  ['Waiting','waiting','8:22','Still at the stop','The old map marked a stop as boarded before the rider confirmed. Now “Yes” starts the trip.'],
+  ['On board','tracking','8:26','Tracking starts','In role-play, we couldn’t tell if tracking was still active. We added a live indicator above the remaining stops.'],
+  ['3 stops','early','8:47','Keep listening','A banner over the music player confirms tracking and promises one more alert.'],
+  ['Next stop','next','UTS Tower','Look up now','The full-screen alert names the stop and asks for one tap.'],
+];
+---
+<div class="commute">
+  <section id="journey">
+    <small>02 &nbsp; / &nbsp; UX research &amp; interaction design</small>
+    <h2>When should the app interrupt?</h2>
+    <div class="field">
+      <a href={asset('06_Waiting_Video_Still')} aria-label="Open the team film still">
+        <img {...imageAttributes(asset('06_Waiting_Video_Still'))} alt="A student checks the bus arrival time in our prototype film." loading="lazy" />
+      </a>
+      <div>
+        <p>One commuter had missed stops while reading. Affinity mapping across two interviews revealed a shift. Riders wanted updates while waiting and quiet once seated.</p>
+        <p>I mapped the daily trip. We prioritised stop alerts over predicting when to leave.</p>
+        <a href={asset('02_Journey_Set_Check_Ride')}>View the journey map ↗</a>
+      </div>
+    </div>
+    <h3>My route picker and dashboard</h3>
+    <p>A teammate and I independently reviewed the <a href={asset('wireflows')}>wireframes</a> against Nielsen’s heuristics. Seven of 19 issues were high priority, including unclear route selection.</p>
+    <div class="pair">
+      {screens.map(([name,title,copy])=>(
+        <div>
+          <a class="detail" href={asset(name)} aria-label={'Open full screen · '+title}><img src={asset(name)} width="390" height="844" alt={title} loading="lazy" /></a>
+          <strong>{title}</strong><p>{copy}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="boarding">
+    <small>03 &nbsp; / &nbsp; Usability testing</small>
+    <h2>Was the app tracking the ride?</h2>
+    <ol class="line dates">
+      <li><small>28 Sep – 7 Oct</small><strong>6 think-aloud sessions</strong>I moderated one session and checked my notes against the recording.</li>
+      <li><small>10 – 17 Oct</small><strong>2 team role-plays</strong>I helped record the revised flow at home and on a simulated bus.</li>
+    </ol>
+    <ul class="findings" aria-label="Findings from six student sessions">
+      {[[3,'unsure whether the app knew they’d boarded'],[2,'struggled to pick a route'],[1,'missed the delay']].map(([count,label])=>(
+        <li><strong>{count} of 6</strong><span aria-hidden="true">{Array.from({length:6},(_,i)=><i class:list={{marked:i<Number(count)}} />)}</span>{label}</li>
+      ))}
+    </ul>
+    <div class="sequence tasks">
+      <div class="controls" role="group" aria-label="Usability scenarios">
+        {tasks.map(([label],i)=><button aria-pressed={i===0}>{label}</button>)}
+        <span data-count>01 / 03</span><button data-playback>Pause</button><span data-progress aria-hidden="true"></span>
+      </div>
+      <div class="frames">
+        {tasks.map(([,name,goal,finding],i)=>(
+          <figure inert={i!==0}>
+            <a class="detail" href={asset(name)} aria-label={'Open revised screen · '+goal}>
+              <img src={asset(name)} width="390" height="844" alt={goal} loading="lazy" />
+            </a>
+            <figcaption>
+              <h3>{goal}</h3>
+              <p>{finding}</p>
+              <a href={asset('task'+(i+1))}>Original test task ↗</a>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section id="alerts">
+    <small>04 &nbsp; / &nbsp; Design iteration</small>
+    <h2>One tap starts tracking</h2>
+    <div class="sequence ride">
+      <div class="controls" role="group" aria-label="Journey states">
+        {stages.map(([label],i)=><button aria-pressed={i===0}>{label}</button>)}
+        <span data-count>01 / 04</span><button data-playback>Pause</button><span data-progress aria-hidden="true"></span>
+      </div>
+      <div class="frames">
+        {stages.map(([,name,time,title,copy],i)=>(
+          <figure inert={i!==0}>
+            <a class="phone" href={asset(name)}><img src={asset(name)} alt={title} loading="lazy" /></a>
+            <figcaption><small>{time}</small><h3>{title}</h3><p>{copy}</p></figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+    <div class="links">
+      <a href={asset('boarding-study')}>Boarding before and after ↗</a>
+      <a href={asset('04_Iteration_Before_and_After')}>Tracking before and after ↗</a>
+    </div>
+  </section>
+  <section id="practice">
+    <small>05 &nbsp; / &nbsp; Results &amp; research ethics</small>
+    <h2>Would riders check the map less?</h2>
+    <p>Figma simulated GPS and live arrivals. I’d compare map checks and missed stops on real trips with and without alerts, then test VoiceOver, larger text and lost signal.</p>
+    <div class="ethics">
+      <div><h3>Who we tested with</h3><p>We obtained signed consent before recording. All six students were confident phone users aged 18–28 from our networks. Less confident riders may face different barriers.</p></div>
+      <div><h3>Who sets the brief?</h3><p>My separate study of #thismymob challenged my assumption that transport was a shared priority. In future work with Aboriginal and Torres Strait Islander communities, I’d ask that first. If invited, I’d agree on payment, timing and community control of data and publication.</p></div>
+    </div>
+  </section>
+</div>
+<script>
+  import { studyPlayback } from '../scripts/study-playback';
+  document.querySelectorAll<HTMLElement>('.commute .sequence').forEach(sequence => {
+    const frames = sequence.querySelectorAll('figure');
+    studyPlayback(sequence, sequence.classList.contains('tasks') ? 7500 : 4500,
+      index => frames.forEach((frame,i) => frame.inert = i !== index));
+  });
+</script>
+<style>
+  :global(body:has(.commute)) {
+    --color-paper:#f4f7fc; --color-wash:#e2e9fa; --color-ink:#092757; --color-muted:#485f7d;
+    --color-line:#cdd9ea; --font-display:'Jost',sans-serif; --color-focus:#0073b7;
+  }
+  :global(body:has(.commute) .flower-widget) {display:none;}
+  .commute {container-type:inline-size; --blue:#005a9e;}
+  section {border-top:1px solid var(--color-line);padding:clamp(1.4rem,3cqi,2rem) 0;scroll-margin-top:110px;}
+  small {font-size:.77rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--blue);}
+  h2 {font-size:clamp(1.65rem,4.2cqi,2.8rem);line-height:1.08;margin:.6rem 0 1rem;text-wrap:balance;}
+  h3 {font:600 1.4rem/1.18 var(--font-display);margin:.55rem 0;}
+  p {max-width:68ch;line-height:1.52;margin:0 0 .6rem;}
+  a {font-size:.94rem;font-weight:600;color:var(--blue);text-underline-offset:.22em;}
+  a:has(img) {display:block;cursor:zoom-in;}
+  img {display:block;width:100%;height:auto;}
+  .line,.findings,.ethics,.pair {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;list-style:none;padding:0;gap:3cqi;margin:1.5rem 0;}
+  li {margin:0;font-size:.96rem;line-height:1.45;}
+  strong {display:block;font:600 1.25rem/1.2 var(--font-display);margin:0 0 .3rem;}
+  .line {position:relative;gap:0;}
+  .line li {position:relative;padding:1.45rem 1rem 0 0;}
+  .line li::before {content:'';position:absolute;left:0;top:6px;width:100%;height:3px;background:#1089d1;}
+  .line li:last-child::before {display:none;}
+  .line li::after {content:'';position:absolute;left:0;top:0;width:15px;height:15px;background:white;border:4px solid #1089d1;border-radius:50%;box-sizing:border-box;}
+  .dates strong {margin-top:.3rem;}
+  .field {display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:3cqi;margin:1rem 0 1.5rem;}
+  .field a:has(img) {position:relative;overflow:hidden;aspect-ratio:1.82;}
+  .field img {position:absolute;max-width:none;width:157%;left:-11%;top:50%;transform:translateY(-50%);}
+  .pair {margin:1rem 0 0;}
+  .pair > div {min-width:0;}
+  /* Keep the original Figma exports intact. Frame the decision, link the whole phone. */
+  .detail {position:relative;overflow:hidden;background:#e5edf8;aspect-ratio:390/400;box-shadow:0 2px 14px #09275712;}
+  .detail img {position:absolute;left:0;top:0;height:auto;width:100%;transform:translateY(var(--offset));}
+  .pair .detail {margin:0 auto .85rem;max-width:390px;}
+  .pair > div:first-child {--offset:-39.4%;}
+  .pair > div:last-child {--offset:-5.2%;}
+  .findings {margin:1rem 0;border-block:1px solid var(--color-line);padding:1rem 0;}
+  .findings strong {font-size:1.6rem;}
+  .findings span {display:flex;gap:5px;margin:.5rem 0;}
+  i {width:12px;height:12px;border-radius:50%;background:#d1deee;}
+  i.marked {background:#0076bf;}
+  .controls {display:flex;position:relative;gap:2.6cqi;align-items:center;border-bottom:1px solid #82a5cd;font-size:clamp(.8rem,2.1cqi,1rem);}
+  button {cursor:pointer;color:inherit;background:none;border:none;padding:.9rem 0;font:inherit;}
+  button[aria-pressed=true] {font-weight:700;text-decoration:underline;text-underline-offset:5px;}
+  [data-count] {margin-left:auto;font-variant-numeric:tabular-nums;}
+  [data-progress] {position:absolute;width:100%;bottom:-1px;height:3px;background:#178dd1;transform-origin:left;}
+  .frames {display:grid;}
+  figure {grid-area:1/1;margin:0;min-width:0;}
+  figure[inert] {opacity:0;pointer-events:none;}
+  .tasks figure {display:grid;grid-template-columns:min(47%,390px) 1fr;align-items:center;gap:4cqi;padding:1.25rem 0 0;}
+  .tasks .detail {aspect-ratio:390/325;}
+  .tasks figure:first-child .detail {--offset:-23%;aspect-ratio:390/286;}
+  .tasks figure:nth-child(2) {--offset:-50.8%;}
+  .tasks figure:last-child .detail {--offset:-7%;aspect-ratio:390/367;}
+  .phone {border-radius:13% / 6%;box-shadow:0 0 0 3px #141b27,0 0 0 4px #747b87;}
+  .phone img {border-radius:inherit;}
+  .ride {background:#072859;color:white;padding:0 4cqi;}
+  .ride [data-progress] {background:#85d6ff;}
+  .ride figure {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4cqi;padding:1.5rem 0;}
+  .ride .phone {justify-self:center;width:min(90%,212px);}
+  .ride small {color:#9addff;}
+  .ride h3 {font-size:clamp(1.6rem,4cqi,2.6rem);}
+  .links {display:flex;gap:.8rem 2rem;flex-wrap:wrap;margin-top:1rem;}
+  .ethics {margin:1rem 0 0;border-top:1px solid var(--color-line);padding-top:1rem;margin-bottom:0;}
+  @media(prefers-reduced-motion:no-preference){figure{transition:opacity .35s;}}
+  @container(max-width:620px){
+    .line,.findings,.ethics,.pair,.field {grid-auto-flow:row;grid-template-columns:1fr;gap:1rem;}
+    .line {gap:0;}
+    .line li {padding:0 0 1rem 1.6rem;}
+    .line li:last-child {padding-bottom:0;}
+    .line li::before {width:3px;height:100%;left:6px;}
+    .line li::after {top:4px;}
+    .findings li {display:grid;grid-template-columns:6.6rem 1fr;align-items:center;}
+    .findings strong,.findings span {grid-area:1/1;font-size:1.13rem;}
+    .findings span {margin:1.9rem 0 0;}
+    .tasks figure {grid-template-columns:1fr;gap:.65rem;align-content:start;}
+    .tasks .detail {width:min(100%,390px);margin:auto;}
+    .tasks figcaption {max-width:390px;margin:auto;}
+    .ride figure {grid-template-columns:1fr;gap:1.25rem;padding:1.5rem 0;}
+    .ride .phone {width:min(75%,196px);}
+    .controls {flex-wrap:wrap;gap:0 3cqi;justify-content:space-between;}
+    .controls [data-count] {order:-2;margin:0;font-size:.8rem;}
+    .controls [data-playback] {order:-1;margin-left:auto;}
+    .controls::after {content:'';order:-1;flex-basis:100%;}
+    .controls button {padding:.65rem 0;}
+  }
+</style>

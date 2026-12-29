@@ -7,7 +7,8 @@ order: 10
 primaryCategory: "industrial-design"
 secondaryCategories: []
 context: "Motorsport tools"
-stage: "Concept design"
+stage: "Conceptual"
+wordmark: "/media/mo-drill/wordmark.webp"
 cover: "/media/mo-drill/grips.webp"
 coverAlt: "The Gulf blue and orange drill with gloved hands showing alternative grips."
 hero: "/media/mo-drill/grips.webp"

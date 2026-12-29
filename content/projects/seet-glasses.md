@@ -7,7 +7,8 @@ order: 11
 primaryCategory: "industrial-design"
 secondaryCategories: []
 context: "Modular eyewear"
-stage: "Concept design"
+stage: "Conceptual"
+wordmark: "/media/seet-glasses/wordmark.webp"
 cover: "/media/seet-glasses/hero.webp"
 coverAlt: "Round violet lenses on a translucent lilac W frame in sunlight."
 hero: "/media/seet-glasses/hero.webp"

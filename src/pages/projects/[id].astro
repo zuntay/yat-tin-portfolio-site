@@ -1,4 +1,8 @@
 ---
+import CommuteFilm from '../../components/CommuteFilm.astro';
+import CommuteStory from '../../components/CommuteStory.astro';
+import RootedStory from '../../components/RootedStory.astro';
+import ProjectCredit from "../../components/ProjectCredit.astro";
 import { render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import LineformStory from '../../components/LineformStory.astro';
@@ -21,11 +25,21 @@ const heroSource = data.hero || data.cover;
 const hero = imageAttributes(heroSource);
 const softenReflection = heroSource === '/images/projects/cold-foam-maker/orange-studio.png' && !data.portraitHero;
 const HeroFrame = data.portraitHero ? 'picture' : 'div';
-const isBoard = ['rooted', 'commute-companion'].includes(project.id);
+const isRooted = project.id === 'rooted';
+const isCommute = project.id === 'commute-companion';
 const isPen = project.id === 'lineform';
 const isClock = project.id === 'touch-of-time';
 const isBento = project.id === 'message-bento';
-const sections = isPen ? [
+const sections = isCommute ? [
+  {slug:'journey',text:'Research & design'},
+  {slug:'boarding',text:'Usability testing'},
+  {slug:'alerts',text:'Journey states'},
+  {slug:'practice',text:'Results & ethics'},
+] : isRooted ? [
+  {slug:'practice',text:'A first decision'},
+  {slug:'garden',text:'Reading the signs'},
+  {slug:'season',text:'Season recap'},
+] : isPen ? [
   {slug:'on-the-desk',text:'On the desk'},
   {slug:'contact-points',text:'Sphere placement'},
 ] : data.studies ? data.studies.slice(1).map((study, index) => ({
@@ -41,12 +55,11 @@ const sections = isPen ? [
     <div class="case-hero">
       <HeroFrame
         class="case-hero-frame"
-        data-board={isBoard ? project.id : undefined}
         data-foam-photo={softenReflection || undefined}
         style={softenReflection ? `--foam-photo: url("${hero.src}")` : undefined}
       >
         {data.portraitHero && (
-          <source media="(max-aspect-ratio: 4/5)" srcset={imageAttributes(data.portraitHero).srcset} sizes="100vw" />
+          <source media={isRooted ? "(max-aspect-ratio: 1/1)" : "(max-aspect-ratio: 4/5)"} srcset={imageAttributes(data.portraitHero).srcset} sizes="100vw" />
         )}
         <img
           {...hero}
@@ -55,9 +68,15 @@ const sections = isPen ? [
           fetchpriority="high"
           sizes="100vw"
         />
+        {isCommute && (
+          <img class="ride-screen" src="/images/projects/commute-companion/ride.png" alt="Route 422 in progress with eight stops to UTS Tower." width="390" height="844" fetchpriority="high" />
+        )}
       </HeroFrame>
+      {isRooted && <div class="rooted-monitor" aria-hidden="true">
+        <video data-rooted-video muted playsinline loop preload="none" poster={imageAttributes('/images/projects/rooted/morning.png').src} src="/media/rooted/morning.mp4"></video>
+      </div>}
     </div>
-    <header class="case-title" data-award-intro={isBento || isClock || undefined} data-case-title><h1>{data.title}</h1>{(isClock || isBento) && data.links[0] && <>
+    <header class="case-title" data-award-intro={isBento || isClock || isRooted || undefined} data-case-title><h1>{data.title}</h1>{(isClock || isBento) && data.links[0] && <>
         <a class="case-award-link" href={data.links[0].url} target="_blank" rel="noopener noreferrer">{data.recognition} <span aria-hidden="true">↗</span></a>
         <a class="case-print" href={data.links[0].url} target="_blank" rel="noopener noreferrer" aria-label={isBento ? data.links[0].label : "View Touch of Time on the official Smart Design Global 2026 finalist list"}>
           {isBento ? <>
@@ -68,12 +87,28 @@ const sections = isPen ? [
           <span>Awards ceremony <span aria-hidden="true">↗</span></span>
           </>}
         </a>
-      </>}<div class="case-title-details"><p class="case-subtitle">{data.subtitle}</p><div class="case-tags"><CategoryTag id={data.primaryCategory} primary />{data.secondaryCategories.map(id => <CategoryTag id={id} />)}</div><dl class="case-intro-facts">{data.role && <div><dt>My role</dt><dd>{data.role}</dd></div>}{project.id === 'smeg-citrus-juicer-spout' ? <><div><dt>Client</dt><dd>SMEG</dd></div><div><dt>Duration</dt><dd>4 months</dd></div></> : <><div><dt>Project context</dt><dd>{data.context}</dd></div><div><dt>Stage</dt><dd>{data.stage}</dd></div></>}</dl>{data.coverNote && <p class="image-note">{data.coverNote}</p>}</div></header>
+      </>}
+      {isRooted && <a class="case-print rooted-print" href={data.links[0].url} target="_blank" rel="noreferrer" aria-label="Play ROOTED in Figma Make">
+        <img {...imageAttributes('/images/projects/rooted/01-opening.png')} sizes="(max-width:580px) 30vw, 256px" alt="ROOTED game opening screen" />
+        <span>Play ROOTED ↗</span>
+      </a>}
+      <div class="case-title-details"><p class="case-subtitle">{data.subtitle}</p><div class="case-tags"><CategoryTag id={data.primaryCategory} primary />{data.secondaryCategories.map(id => <CategoryTag id={id} />)}</div><dl class="case-intro-facts">{data.role && <div><dt>My role</dt><dd>{data.role}</dd></div>}
+        {data.client && <div><dt>Project context</dt><dd>{data.context}</dd></div>}
+        <div>
+          <dt>{data.event ?? (data.client || project.id === 'smeg-citrus-juicer-spout' ? 'Client' : 'Project context')}</dt>
+          <dd><ProjectCredit id={project.id} context={data.client ?? data.context} /></dd>
+        </div>
+        {project.id === 'smeg-citrus-juicer-spout' ? <div><dt>Duration</dt><dd>4 months</dd></div> : <div>
+          <dt>Stage</dt>
+          <dd>{data.stage}{data.wordmark && <img class="concept-mark" src={data.wordmark} alt={data.title} />}</dd>
+        </div>}
+      </dl>{data.coverNote && <p class="image-note">{data.coverNote}</p>}</div></header>
+    {isCommute && <CommuteFilm summary={data.summary} film={data.links[0].url} prototype={data.links[1].url} />}
     <div class="case-layout">
-      <aside class="case-sidebar"><div class="compact-title" aria-hidden="true"><p>{data.title}</p><CategoryTag id={data.primaryCategory} primary /></div><nav aria-label="Case study contents"><a href="#overview" class="is-current">{isPen ? 'In the hand' : data.studies || ['smeg-citrus-juicer-spout','portable-cold-foam-maker','touch-of-time','message-bento'].includes(project.id) ? 'Project brief' : 'Overview'}</a>{sections.map(h => <a href={`#${h.slug}`}><span class="case-nav-label">{h.text}</span>{h.slug.startsWith('outcome') && <span class="case-nav-outcome">{data.outcomeBrief}</span>}</a>)}</nav><a class="back-work" href="/#work">← All work</a></aside>
+      <aside class="case-sidebar"><div class="compact-title" aria-hidden="true"><p>{data.title}</p><CategoryTag id={data.primaryCategory} primary /></div><nav aria-label="Case study contents"><a href="#overview" class="is-current">{isCommute ? 'Prototype film' : isPen ? 'In the hand' : data.studies || ['smeg-citrus-juicer-spout','portable-cold-foam-maker','touch-of-time','message-bento'].includes(project.id) ? 'Project brief' : 'Overview'}</a>{sections.map(h => <a href={`#${h.slug}`}><span class="case-nav-label">{h.text}</span>{h.slug.startsWith('outcome') && <span class="case-nav-outcome">{data.outcomeBrief}</span>}</a>)}</nav><a class="back-work" href="/#work">← All work</a></aside>
       <div class="case-body">
-        {!isPen && !data.studies && !isBento && !isClock && project.id !== 'smeg-citrus-juicer-spout' && project.id !== 'portable-cold-foam-maker' && (<section id="overview" class="case-overview" aria-labelledby="overview-title"><h2 id="overview-title" class="sr-only">Project overview</h2><p class="overview-summary">{data.summary}</p><dl class="project-facts">{data.team && <div class="wide-fact"><dt>Team</dt><dd>{data.team}</dd></div>}{data.recognition && <div class="wide-fact"><dt>Recognition</dt><dd>{data.recognition}</dd></div>}</dl>{data.outputs.length > 0 && <div class="project-outputs"><h3>What the project delivers</h3><ul>{data.outputs.map(output => <li>{output}</li>)}</ul></div>}{data.links.length > 0 && <div class="project-links">{data.links.map(link => <a class="text-link" href={link.url} target="_blank" rel="noreferrer">{link.label} ↗</a>)}</div>}</section>)}
-        {isPen ? <LineformStory board={data.links[0]} /> : data.studies ? <ConceptStory studies={data.studies} /> : isBento ? <MessageBentoStory report={data.links[0]} team={data.team!} /> : isClock ? <TouchOfTimeStory links={data.links} /> : project.id === 'portable-cold-foam-maker' ? <ColdFoamStory /> : project.id === 'smeg-citrus-juicer-spout' ? <div class="spout-story prose">
+        {!isCommute && !isRooted && !isPen && !data.studies && !isBento && !isClock && project.id !== 'smeg-citrus-juicer-spout' && project.id !== 'portable-cold-foam-maker' && (<section id="overview" class="case-overview" aria-labelledby="overview-title"><h2 id="overview-title" class="sr-only">Project overview</h2><p class="overview-summary">{data.summary}</p><dl class="project-facts">{data.team && <div class="wide-fact"><dt>Team</dt><dd>{data.team}</dd></div>}{data.recognition && <div class="wide-fact"><dt>Recognition</dt><dd>{data.recognition}</dd></div>}</dl>{data.outputs.length > 0 && <div class="project-outputs"><h3>What the project delivers</h3><ul>{data.outputs.map(output => <li>{output}</li>)}</ul></div>}{data.links.length > 0 && <div class="project-links">{data.links.map(link => <a class="text-link" href={link.url} target="_blank" rel="noreferrer">{link.label} ↗</a>)}</div>}</section>)}
+        {isCommute ? <CommuteStory /> : isRooted ? <RootedStory summary={data.summary} prototype={data.links[0].url} /> : isPen ? <LineformStory board={data.links[0]} /> : data.studies ? <ConceptStory studies={data.studies} /> : isBento ? <MessageBentoStory report={data.links[0]} team={data.team!} /> : isClock ? <TouchOfTimeStory links={data.links} /> : project.id === 'portable-cold-foam-maker' ? <ColdFoamStory /> : project.id === 'smeg-citrus-juicer-spout' ? <div class="spout-story prose">
           <section id="overview" class="spout-statement"><picture class="spout-statement-art" aria-hidden="true"><img src="/images/spout-gallery/removal-animated.webp" alt="" width="724" height="543" /></picture><div class="proposal">
 <header data-reveal-group>
 <span class="pm-heading">Project brief</span>

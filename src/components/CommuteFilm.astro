@@ -1,0 +1,83 @@
+---
+import { imageAttributes } from '../../scripts/responsive-images.mjs';
+interface Props { summary: string; film: string; prototype: string }
+const { summary, film, prototype } = Astro.props;
+const base = '/images/projects/commute-companion/';
+const videoId = new URL(film).searchParams.get('v');
+---
+  <section id="overview">
+    <small>01 &nbsp; / &nbsp; Prototype in action · 3 min 54 sec</small>
+    <h2>Three stops out, then one</h2>
+    <p>{summary}</p>
+    <div class="film">
+      <img {...imageAttributes(base+'06_Waiting_Video_Still.png')} alt="Mina at the bus stop with the prototype showing her bus arrival time." />
+      <iframe title="Commute Companion — team prototype film" data-film={videoId} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+    <div class="links">
+      <a class="primary" href={prototype} target="_blank" rel="noreferrer">Try the Figma prototype ↗</a>
+      <a href={film} target="_blank" rel="noreferrer">Watch on YouTube ↗</a>
+    </div>
+  </section>
+<script>
+  const frame = document.querySelector<HTMLIFrameElement>('[data-film]');
+  if (frame) {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    // Subscribe to the embedded player so only an automatic pause resumes on return.
+    const host = 'https://www.youtube-nocookie.com';
+    const command = (func: string) => frame.contentWindow?.postMessage(JSON.stringify({event:'command',func,args:[]}),host);
+    let visible = false;
+    let playing = false;
+    let resume = false;
+    let ready = false;
+    const sync = () => {
+      if (!visible || document.hidden) {
+        if (playing) resume = true;
+        if (ready) command('pauseVideo');
+      } else if (!frame.hasAttribute('src')) {
+        frame.src = host + '/embed/' + frame.dataset.film + '?' + new URLSearchParams({
+          enablejsapi:'1', origin:location.origin, playsinline:'1', autoplay:motion.matches?'0':'1', mute:'1', rel:'0'
+        });
+      } else if (resume && !motion.matches) {
+        resume = false;
+        command('playVideo');
+      }
+    };
+    frame.addEventListener('load', () => {
+      frame.contentWindow?.postMessage(JSON.stringify({event:'listening'}),host);
+    });
+    window.addEventListener('message', event => {
+      if (event.origin !== host || event.source !== frame.contentWindow || typeof event.data !== 'string') return;
+      let data;
+      try { data = JSON.parse(event.data); } catch { return; }
+      if (data.event === 'onReady') ready = true;
+      const state = data.info?.playerState;
+      if (state === 1 || state === 2 || state === 0) {
+        playing = state === 1;
+        ready = true;
+        if (playing && (!visible || document.hidden)) sync();
+      }
+    });
+    new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= .15;
+      sync();
+    }, {threshold:.15}).observe(frame);
+    document.addEventListener('visibilitychange', sync);
+    motion.addEventListener('change', () => {if (motion.matches) command('pauseVideo');});
+  }
+</script>
+<style>
+  #overview {border-block-start:1px solid var(--color-line);padding:1.6rem 0 2rem;scroll-margin-top:100px;}
+  small {color:#005a9e;font-weight:700;text-transform:uppercase;letter-spacing:.08em;}
+  h2 {font-size:clamp(1.9rem,3.6vw,3.3rem);margin:.5rem 0;}
+  p {max-width:78ch;line-height:1.5;}
+  a {font-size:.92rem;color:#005a9e;font-weight:600;}
+  .film {position:relative;aspect-ratio:16/9;width:100%;max-height:82svh;background:#071d40;margin-top:1.25rem;}
+  .film>* {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border:0;}
+  .links {display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;margin-top:1rem;}
+  .primary {background:#005a9e;color:white;text-decoration:none;padding:.7rem 1rem;border-radius:8px;}
+  .primary:hover {background:#093565;}
+  @media(max-width:800px){
+    .film {width:100vw;margin-inline:calc(50% - 50vw);}
+    .links {justify-content:center;}
+  }
+</style>

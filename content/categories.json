@@ -2,13 +2,6 @@
   "version": "2026-11-16",
   "categories": [
     {
-      "id": "ux-ui",
-      "label": "UX/UI Design",
-      "description": "Digital journeys, information hierarchy and interfaces that make a task understandable.",
-      "evidence": "Task flows, interface states, prototype screens and decisions connecting a user need to an interface.",
-      "color": "#B7DFF4"
-    },
-    {
       "id": "interaction-design",
       "label": "Interaction Design",
       "description": "What people do, how a system or object responds, and how feedback makes that relationship understandable.",
@@ -16,11 +9,11 @@
       "color": "#F6D886"
     },
     {
-      "id": "ux-research",
-      "label": "UX Research",
-      "description": "Evidence gathering and synthesis that inform a design decision.",
-      "evidence": "A documented question, method, observation or synthesis and its connection to a decision. Label research planning separately from completed research.",
-      "color": "#D4C6F1"
+      "id": "ux-ui",
+      "label": "UX Design",
+      "description": "Research into everyday needs and the design of journeys, task flows and interfaces.",
+      "evidence": "Interviews, observations, task flows or prototypes that connect a user need to a design decision. Distinguish planned research from completed studies.",
+      "color": "#B7DFF4"
     },
     {
       "id": "industrial-design",
@@ -62,6 +55,10 @@
       "label": "Interaction Design"
     },
     {
+      "id": "ux-ui",
+      "label": "UX Design"
+    },
+    {
       "id": "dfm",
       "label": "DFM"
     },
@@ -72,10 +69,6 @@
     {
       "id": "project-management",
       "label": "Project Management"
-    },
-    {
-      "id": "ux-research",
-      "label": "UX Research"
     }
   ],
   "navigationSource": "https://yat-tin-portfolio-site.vercel.app/work/",

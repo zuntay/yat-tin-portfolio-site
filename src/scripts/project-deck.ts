@@ -249,7 +249,8 @@ function move(direction: number) {
   remember();
 }
 
-select(new URLSearchParams(location.search).get('category') ?? '', true);
+const initialCategory = new URLSearchParams(location.search).get('category') ?? '';
+select(initialCategory === 'ux-research' ? 'ux-ui' : initialCategory, true);
 work.dataset.deckReady = '';
 controls.hidden = facets.hidden = false;
 window.addEventListener('home:deck-enter', () => {

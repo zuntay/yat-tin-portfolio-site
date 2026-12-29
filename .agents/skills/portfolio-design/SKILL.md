@@ -11,6 +11,10 @@ description: Use for Tin Lee portfolio case studies, project cards, artwork, res
 
 **Don't** treat an earlier generated render as proof of design. Never invent parts, dimensions, user research, production status, awards or individual credit. Keep team attribution accurate. Treat screenshot annotations as instructions about the marked area only.
 
+## Tell the story visually
+
+Lead with the person and the problem. Show the first step, the choice and its consequence using the actual work. Prefer original artwork, a short screen recording or a sequence of details over paragraphs describing the interaction. Keep important changes visible on phones and make full screens accessible. Never present an intended benefit as a measured outcome.
+
 ## Build the page
 
 - **Do** edit content/projects/*.md against src/content.config.ts. Follow src/pages/projects/[id].astro, src/components/ConceptStory.astro and existing project components. Use src/styles/tokens.css and global.css. Keep the shared title, subtitle, categories, facts, gutters and navigation. Keep each project's own palette.
@@ -18,6 +22,10 @@ description: Use for Tin Lee portfolio case studies, project cards, artwork, res
 - **Don't** add hero labels, custom page heights or a second introduction. Choose a strong legible card crop separately. Keep section 01 short enough to reach the main demonstration quickly. Put the strongest evidence early. Use concise first-person copy about decisions and outcomes. Omit redundant captions and generation labels.
 - **Do** give each view a purpose. Show annotated drawings large with a full-resolution option. Use transparent cutouts for isolated studies where appropriate. Preserve realistic materials, contact shadows, scale, perspective and camera angle. Check hands and distant objects as well as the product.
 - **Don't** repeat the same shot, paste a white rectangle onto a dark page, cover critical details with text or use unrelated branding as a transition.
+
+On competition cards, pair the logo with readable text giving the competition, year, result and any verified finalist and entry counts.
+
+Keep homepage filters broad. Group UX research under UX Design. Retain precise professional terms such as UX research, usability testing and interface design within relevant project pages when supported by the work. Name the method and connect it to a decision. Distinguish planned studies from completed work.
 
 ## Artwork and motion
 

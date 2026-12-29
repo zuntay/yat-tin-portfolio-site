@@ -1,12 +1,14 @@
 ---
 title: "Stream Line Series"
 subtitle: "A coffee maker with a lift-off tank, a swing-out filter and a display that shows each stage of brewing."
-summary: "A redesign study of the Cuisinart DCC-3400, from teardown to a physical appearance model."
+cardDescription: "A coffee maker that shows brewing progress."
+summary: "An academic redesign project for Cuisinart’s DCC-3400, from teardown to a physical appearance model."
 outcomeBrief: "A coffee maker with a lift-off tank, a swing-out filter and a display that shows each stage of brewing."
 order: 9
 primaryCategory: "industrial-design"
 secondaryCategories: ["ux-ui", "interaction-design"]
-context: "Coffee maker redesign"
+context: "Academic project"
+client: "Cuisinart"
 stage: "Concept design"
 cover: "/media/streamline-series/hero.webp"
 coverAlt: "A hand lifts the clear reservoir from the side of a silver and red coffee maker."

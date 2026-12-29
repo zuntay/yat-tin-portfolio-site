@@ -7,7 +7,8 @@ order: 8
 primaryCategory: "industrial-design"
 secondaryCategories: ["interaction-design"]
 context: "Public furniture"
-stage: "Concept design"
+stage: "Conceptual"
+wordmark: "/media/rthyme/wordmark.webp"
 cover: "/media/rthyme/park-card.webp"
 coverAlt: "Two friends sit opposite each other on Rthyme’s white modular seating beside the cylindrical speaker on a park lawn."
 hero: "/media/rthyme/park-promenade.webp"
