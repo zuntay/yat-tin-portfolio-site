@@ -6,6 +6,7 @@
 }
 
 .home-page main {
+  overflow-x: clip;
   max-width: 1512px;
   padding-inline: var(--home-gutter);
 }
@@ -113,6 +114,10 @@
   transition: --keyword-emphasis 240ms ease, -webkit-text-stroke-color 240ms ease, scale 300ms cubic-bezier(.2,.7,.2,1);
   transition-duration: 240ms, 240ms, 300ms !important;
   scale: 1;
+}
+
+@media (min-width: 801px) {
+  .statement-keyword { will-change: transform; }
 }
 
 .statement-keyword:is(:hover, :focus-visible, [aria-current]) {
@@ -414,6 +419,7 @@
 .hero-ink-unit[data-releasing] { transition-duration: 1900ms, 1900ms, 2000ms !important; }
 
 .home-thumbnail-stream {
+  position: relative;
   --stream-height: clamp(160px, 25svh, 230px);
   height: var(--stream-height);
   padding-top: 10px; /* Leave room for the blurred silhouette above each card. */
@@ -422,14 +428,25 @@
   overflow: hidden;
   pointer-events: none;
 }
+.stream-open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.stream-open:focus-visible { outline: 2px solid var(--home-ink); outline-offset: -4px; }
+.home-handoff .stream-open { pointer-events: none; }
 .thumbnail-stream-exit {
   width: 100%;
   overflow: visible;
   transform: translateX(calc(var(--stream-exit, 0) * (100vw + var(--stream-card-width, 340px) + var(--stream-gap, 24px) + 32px)));
 }
 .thumbnail-stream-track { display: flex; width: max-content; gap: var(--stream-gap, 24px); animation: thumbnail-drift 65s linear infinite !important; }
-.stream-thumbnail { flex: 0 0 var(--stream-card-width, 300px); width: var(--stream-card-width, 300px); height: var(--stream-card-height, 420px); border-radius: var(--stream-card-radius, 48px); overflow: hidden; filter: blur(4px); }
-.stream-thumbnail img { width: 100%; height: 100%; object-fit: cover; }
+.stream-thumbnail { flex: 0 0 var(--stream-card-width, 300px); width: var(--stream-card-width, 300px); height: var(--stream-card-height, 420px); filter: blur(4px); }
+.stream-thumbnail img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: var(--stream-card-radius, 48px); }
 @keyframes thumbnail-drift { from { transform: translateX(calc(-50% - var(--stream-gap, 24px) / 2)); } to { transform: translateX(0); } }
 .home-gallery .project-grid { opacity: var(--home-flight, 1); }
 .home-entry-pending .home-statement h1 { opacity: 0; }
@@ -498,6 +515,10 @@
   top:max(var(--next-top-inset,0px), var(--next-y));
   transform:translate(-50%,-50%) rotate(var(--rotation)) scale(calc(var(--pile-scale) * var(--deck-fit,1)));
   animation:stack-sway 2.4s ease-in-out infinite alternate;
+}
+/* The project deck is fully transparent until the keyword handoff begins. */
+.home-page:not(.home-handoff, .home-keywords-in-flight, .home-keywords-docked, .deck-active .home-page) [data-deck-ready] .project-card[data-place="next"] {
+  animation-play-state: paused;
 }
 @keyframes stack-sway { from { translate:calc(-1 * var(--sway)) 0; } to { translate:var(--sway) 0; } }
 [data-deck-ready] .project-card[data-place="lower"] {

@@ -35,8 +35,9 @@ const categoryLink = (id: string) => `/?category=${id}#work`;
       </span>{' '}</>)}
     </h1>
   </section>
-  <div class="home-thumbnail-stream" data-thumbnail-stream aria-hidden="true" inert>
-    <div class="thumbnail-stream-exit"><div class="thumbnail-stream-track">
+  <div class="home-thumbnail-stream" data-thumbnail-stream>
+    <button type="button" class="stream-open" aria-label="View all projects" aria-controls="work"></button>
+    <div class="thumbnail-stream-exit" aria-hidden="true"><div class="thumbnail-stream-track">
       {[...projects, ...projects].map(project => <div class="stream-thumbnail"><img {...imageAttributes(project.data.cover)} alt="" sizes="(max-width: 550px) calc(100vw - 40px), (max-width: 1000px) 45vw, 26vw" style={`object-position: ${project.data.thumbnailPosition} center`} loading="eager" decoding="async" /></div>)}
     </div></div>
   </div>

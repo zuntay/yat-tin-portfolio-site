@@ -70,11 +70,17 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
       const [x, y] = directions[i % directions.length];
       const destination = document.querySelector<HTMLElement>(`[data-keyword-destination="${word.dataset.homeKeyword}"]`);
       const accent = destination ? getComputedStyle(destination).getPropertyValue('--filter-color').trim() : '#202731';
-      return word.animate([
-        { opacity: 0, transform: `translate(${x * innerWidth * .4}px, ${y * innerHeight * .45}px) scale(.9)`, color: accent, textShadow: `0 0 20px ${accent}` },
-        { opacity: 1, color: accent, textShadow: `0 0 16px ${accent}`, offset: .65 },
-        { opacity: 1, transform: 'translate(0, 0) scale(1)', color: '#202731', textShadow: '0 0 0px transparent' }
-      ], { duration: 2400, delay: i * 65, fill: 'backwards', easing: 'cubic-bezier(.22,.7,.25,1)' });
+      const launchDelay = i * 65;
+      const flight = word.animate([
+        { opacity: 0, transform: `translate(${x * innerWidth * .4}px, ${y * innerHeight * .45}px) scale(.9)`, textShadow: `0 0 20px ${accent}` },
+        { opacity: 1, textShadow: `0 0 16px ${accent}`, offset: .65 },
+        { opacity: 1, transform: 'translate(0, 0) scale(1)', textShadow: '0 0 0px transparent' }
+      ], { duration: 2400, delay: launchDelay, fill: 'backwards', easing: 'cubic-bezier(.22,.7,.25,1)' });
+      // Let each word travel in full colour before fading on approach.
+      word.animate([{ color: accent }, { color: 'var(--home-ink)' }], {
+        delay: launchDelay + 900, duration: 1650, easing: 'ease-in-out', fill: 'backwards'
+      });
+      return flight;
     });
     Promise.all([entrance, ...flights].filter((animation): animation is Animation => Boolean(animation)).map(animation => animation.finished.catch(() => {}))).then(() => {
       entering = false;
@@ -315,22 +321,23 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
     if (!interacting && !glideFrame && !geometryDirty && !appearanceDirty && now - lastIdlePaint < 32) { schedule(); return; }
     lastIdlePaint = now;
     if (geometryDirty) cacheGeometry();
+    const viewportTop = window.scrollY;
     const reading = statement.contains(document.activeElement) || selectionInStatement();
     const progress = reading && !glideFrame ? 0 : flightProgress;
     const flying = progress > 0 && progress < 1;
-    const heroVisible = heroBottom - scrollY > 0;
+    const heroVisible = heroBottom - viewportTop > 0;
     const idle = progress === 0 && heroVisible && !document.hidden && !glideFrame;
     const blend = 1 - Math.exp(-Math.min(48, lastFrame ? now - lastFrame : 16) / 65);
     lastFrame = now;
 
     const positions = (idle || flying) ? keywords.map(({ destination }, i) => ({
-      from: { ...anchorBounds[i], top: anchorBounds[i].top - scrollY, bottom: anchorBounds[i].bottom - scrollY },
+      from: { ...anchorBounds[i], top: anchorBounds[i].top - viewportTop, bottom: anchorBounds[i].bottom - viewportTop },
       to: flying ? destination.getBoundingClientRect() : null
     })) : [];
     const nearby = idle && pointer ? positions.map(({ from }) => {
       const dx = pointer!.x - Math.max(from.left, Math.min(pointer!.x, from.right));
       const dy = pointer!.y - Math.max(from.top, Math.min(pointer!.y, from.bottom));
-      return { dx, dy, distance: Math.hypot(dx, dy) };
+      return { distance: Math.hypot(dx, dy), strength: keywordPull(dx, dy, 140, 10).strength };
     }) : [];
     const closest = nearestKeywordIndices(nearby.map(point => point.distance), 2);
     appearanceDirty = false;
@@ -341,14 +348,14 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
     const fields = sampleBlur && idle ? keywords.flatMap((item, i) => {
       const point = nearby[i];
       const direct = item.source.matches(':hover, :focus-visible, [aria-current]');
-      const power = entering || direct ? 1 : point ? Math.min(1, keywordPull(point.dx, point.dy, 140, 10).strength * 1.4) : 0;
+      const power = entering || direct ? 1 : point ? Math.min(1, point.strength * 1.4) : 0;
       if (power < .04) return [];
       const anchor = anchorBounds[i];
       const scale = (1 + heroMotion.proximityScale * item.power) * (direct ? heroMotion.hoverScale : 1);
       const width = anchor.width * scale;
       const height = anchor.height * scale;
       const left = anchor.left + item.x - (width - anchor.width) / 2;
-      const top = anchor.top - scrollY + item.y - (height - anchor.height) / 2;
+      const top = anchor.top - viewportTop + item.y - (height - anchor.height) / 2;
       const rect = entering ? item.source.getBoundingClientRect() : { left, right: left + width, top, bottom: top + height, height };
       return [{ keyword: i, left: rect.left - heroMotion.padding, right: rect.right + heroMotion.padding, top: rect.top + rect.height * .14 - heroMotion.padding, bottom: rect.bottom - rect.height * .14 + heroMotion.padding, power }];
     }) : [];
@@ -372,7 +379,7 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
       const strengths = new Map<EffectUnit, number>();
       activeUnits.forEach(unit => strengths.set(unit, 0));
       fields.forEach(field => {
-        const bounds = { ...field, top: field.top + scrollY, bottom: field.bottom + scrollY };
+        const bounds = { ...field, top: field.top + viewportTop, bottom: field.bottom + viewportTop };
         for (const unit of entering ? effectUnits : candidates[field.keyword]) {
           const strength = proximityStrength(unit, bounds) * field.power;
           if (strength > (strengths.get(unit) ?? 0)) strengths.set(unit, strength);
@@ -382,7 +389,7 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
         if (Math.abs(strength - unit.strength) < .015 && strength !== 0) continue;
         if (strength === unit.strength) continue;
         unit.element.toggleAttribute('data-releasing', strength < unit.strength);
-        unit.element.setAttribute('data-affected', '');
+        if (!unit.element.hasAttribute('data-affected')) unit.element.setAttribute('data-affected', '');
         unit.element.style.setProperty('--hero-letter-effect', String(strength));
         unit.element.style.setProperty('--hero-letter-tone', String(strength));
         unit.strength = strength;
@@ -408,7 +415,7 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
           const pull = Math.max(closest.has(i) ? .15 : 0, Math.max(0, 1 - point.distance / 450) ** 3);
           pullX = (dx / length) * heroMotion.pullX * pull;
           pullY = (dy / length) * Math.min(heroMotion.pullY, from.height * heroMotion.pullYRatio) * pull;
-          power = keywordPull(point.dx, point.dy, 140, 10).strength;
+          power = point.strength;
         }
         item.x += (drift.x + pullX - item.x) * blend;
         item.y += (drift.y + pullY - item.y) * blend;
@@ -447,6 +454,7 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
     schedule();
   }
 
+  stream?.querySelector('.stream-open')?.addEventListener('click', glideToGallery);
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', () => {
     sizeStreamCards();
@@ -458,30 +466,47 @@ function setupHomeScroll(statement: HTMLElement, grid: HTMLElement) {
     pendingFocus = document.querySelector<HTMLElement>(`[data-filter="${category === 'work' ? '' : category}"]`) ?? undefined;
     glideToGallery();
   });
-  // Commit before the first native scroll, then contain input until the flight lands.
+  // Only explicit clicks can queue a gallery visit during the entrance.
   function beginScroll(direction: number) {
-    if (deckActive || glideFrame || selectionInStatement()) return;
+    if (entering || deckActive || glideFrame || selectionInStatement()) return;
     if (direction > 0) glideToGallery();
   }
+  let ignoreWheelUntil = 0;
   window.addEventListener('wheel', event => {
     if (deckActive || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    // Discard trackpad momentum until the gesture ends, even across the landing.
+    if (entering || event.timeStamp < ignoreWheelUntil) {
+      ignoreWheelUntil = event.timeStamp + 150;
+      if (event.cancelable) event.preventDefault();
+      return;
+    }
     beginScroll(event.deltaY);
-    if ((entering || glideFrame) && event.cancelable) event.preventDefault();
+    if (glideFrame && event.cancelable) event.preventDefault();
   }, { passive: false });
   let touchY: number | undefined;
-  window.addEventListener('touchstart', event => { touchY = event.touches.length === 1 ? event.touches[0].clientY : undefined; }, { passive: true });
+  let ignoreSwipe = false;
+  window.addEventListener('touchstart', event => {
+    ignoreSwipe = entering;
+    touchY = event.touches.length === 1 ? event.touches[0].clientY : undefined;
+  }, { passive: true });
   window.addEventListener('touchmove', event => {
     if (deckActive || event.touches.length !== 1 || touchY === undefined) return;
+    if (ignoreSwipe) {
+      if (event.cancelable) event.preventDefault();
+      return;
+    }
     const distance = touchY - event.touches[0].clientY;
     if (distance > 16) beginScroll(distance);
     if ((entering || glideFrame) && event.cancelable) event.preventDefault();
   }, { passive: false });
   window.addEventListener('touchend', () => { touchY = undefined; }, { passive: true });
   window.addEventListener('keydown', event => {
+    if (event.key === ' ' && event.target instanceof HTMLButtonElement) return;
     const scrollKeys = ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '];
     if (scrollKeys.includes(event.key) && !(event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable="true"]'))) {
       const upward = ['ArrowUp', 'PageUp', 'Home'].includes(event.key) || (event.key === ' ' && event.shiftKey);
-      beginScroll(upward ? -1 : 1);
+      if (!event.repeat) beginScroll(upward ? -1 : 1);
+      else if (!deckActive && event.cancelable) event.preventDefault();
     }
     if ((entering || glideFrame) && scrollKeys.includes(event.key)) event.preventDefault();
     if (glideFrame && event.key === 'Escape') {

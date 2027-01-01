@@ -37,6 +37,18 @@ On competition cards, pair the logo with readable text giving the competition, y
 
 Keep homepage filters broad. Group UX research under UX Design. Retain precise professional terms such as UX research, usability testing and interface design within relevant project pages when supported by the work. Name the method and connect it to a decision. Distinguish planned studies from completed work.
 
+## Homepage interaction
+
+**Do** use `src/pages/index.astro`, `src/scripts/home-scroll.ts` and `src/styles/home.css` together. Keep the six keywords flying into the introduction over 2.4 seconds, staggered by 65 milliseconds. Each starts in its category colour. Hold that colour for the first 900 milliseconds of its own flight, then fade to the normal near-black ink over 1.65 seconds.
+
+**Do** preserve the desktop pointer pull, glow, enlargement and soft blur on nearby letters. Cache the text geometry, reuse pointer calculations and pause the hidden gallery cards until the transition begins.
+
+**Do** keep the bottom thumbnails drifting horizontally in the original 65-second loop. Keep the rounded edges and soft blur. Make the entire row one accessible “View all projects” button. A click, tap or keyboard activation uses the same gallery transition as a fresh downward scroll. Keyword links open their matching category.
+
+**Don't** queue scrolling during the entrance. Discard the rest of a swipe, held scroll key or trackpad gesture that started during it. Treat wheel events less than 150 milliseconds apart as part of that gesture. Explicit clicks can queue a visit. Avoid curved card paths, clipped edges and horizontal page overflow.
+
+**Check** the built homepage in Chromium and WebKit. Scroll during the entrance and confirm the introduction stays on screen. Scroll again after landing, then reload and try the bottom row and a keyword. Verify colour timing, pointer response, keyboard activation and the absence of a horizontal scrollbar on desktop and phone.
+
 ## Artwork and motion
 
 Use the imagegen skill for requested image edits or missing renders. Keep the original and review the candidate side by side at full size. For local fixes inspect the untouched areas too. Reject a changed silhouette, joint, reflection geometry or interface. Use the PDF skill to inspect supplied boards and the Figma skill for linked frames when available. Use Three.js with approved geometry for real 3D contact. Avoid simulating mechanical movement by distorting a still.
